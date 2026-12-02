@@ -239,8 +239,7 @@
       if (!r) return;
       const hit = r.left < b.right + GAP && r.right > b.left - GAP && r.top < b.bottom + GAP && r.bottom > b.top;
       if (!hit) return;
-      remember(el);
-      el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + (b.bottom + GAP - r.top)}px`);
+      settleDown(el, b.bottom + GAP);
     });
 
     pad.forEach((el) => {
@@ -324,16 +323,30 @@
       if (!r) return;
       const over = rects.filter((m) => m.left < r.right && m.right > r.left && m.top < r.bottom);
       if (!over.length) return;
-      const bottom = Math.max(...over.map((m) => m.bottom));
-      // Centred layouts move an element by only part of its added margin, so re-measure.
-      for (let i = 0; i < 4; i += 1) {
-        const now = box(el, true);
-        const need = now ? bottom + GAP - now.top : 0;
-        if (need < 0.5) break;
-        remember(el);
-        el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + need}px`);
-      }
+      settleDown(el, Math.max(...over.map((m) => m.bottom)) + GAP);
     });
+  }
+
+  // Add top margin until the element starts at y. Centred layouts move an
+  // element by only part of its added margin, so it re-measures each time;
+  // where margin cannot move it at all (a fixed grid track), it is translated.
+  function settleDown(el, y) {
+    const start = box(el, true);
+    if (!start || y - start.top < 0.5) return;
+    for (let i = 0; i < 4; i += 1) {
+      const now = box(el, true);
+      const need = now ? y - now.top : 0;
+      if (need < 0.5) return;
+      remember(el);
+      el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + need}px`);
+    }
+    const now = box(el, true);
+    if (now && Math.abs(now.top - start.top) < 0.5) {
+      const saved = placed.get(el);
+      el.style.setProperty('margin-top', saved['margin-top'] || '');
+      if (!saved['margin-top']) el.style.removeProperty('margin-top');
+      shiftBy(el, 0, y - now.top);
+    }
   }
 
   function start() {
