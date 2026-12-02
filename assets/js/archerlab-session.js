@@ -74,7 +74,7 @@
       creditsModal: '\ud06c\ub808\ub527 \u00b7 \ucd9c\uc11d\uccb4\ud06c',
       latestOrder: '\ucd5c\uadfc \uacb0\uc81c', home: 'ArcherLab', terms: '\uc720\ub8cc\u00b7\ud658\ubd88', privacy: '\uac1c\uc778\uc815\ubcf4',
       close: '\ub2eb\uae30',
-      providers: { google: 'Google', email: '\uc774\uba54\uc77c', kakao: '\uce74\uce74\uc624', naver: '\ub124\uc774\ubc84', github: 'GitHub', passkey: '\ud328\uc2a4\ud0a4' }
+      providers: { google: 'Google', email: '\uc774\uba54\uc77c', kakao: '\uce74\uce74\uc624', naver: '\ub124\uc774\ubc84', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: '\ud328\uc2a4\ud0a4' }
     },
     en: {
       signIn: 'Sign in', signedIn: 'Signed in', checking: 'Checking',
@@ -89,7 +89,7 @@
       creditsModal: 'Credits & daily check-in',
       latestOrder: 'Latest order', home: 'ArcherLab', terms: 'Paid & refunds', privacy: 'Privacy',
       close: 'Close',
-      providers: { google: 'Google', email: 'Email', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: 'Email', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     ja: {
       signIn: '\u30ed\u30b0\u30a4\u30f3', signedIn: '\u30ed\u30b0\u30a4\u30f3\u4e2d', checking: '\u78ba\u8a8d\u4e2d',
@@ -104,7 +104,7 @@
       creditsModal: '\u30af\u30ec\u30b8\u30c3\u30c8 \u00b7 \u51fa\u5e2d\u78ba\u8a8d',
       latestOrder: '\u6700\u8fd1\u306e\u6ce8\u6587', home: 'ArcherLab', terms: '\u6709\u6599\u30fb\u8fd4\u91d1', privacy: '\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc',
       close: '\u9589\u3058\u308b',
-      providers: { google: 'Google', email: '\u30e1\u30fc\u30eb', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: '\u30d1\u30b9\u30ad\u30fc' }
+      providers: { google: 'Google', email: '\u30e1\u30fc\u30eb', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: '\u30d1\u30b9\u30ad\u30fc' }
     },
     es: {
       signIn: 'Iniciar sesi\u00f3n', signedIn: 'Conectado', checking: 'Comprobando',
@@ -119,7 +119,7 @@
       creditsModal: 'Cr\u00e9ditos y asistencia',
       latestOrder: '\u00daltimo pedido', home: 'ArcherLab', terms: 'Pagos', privacy: 'Privacidad',
       close: 'Cerrar',
-      providers: { google: 'Google', email: 'Correo', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: 'Correo', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     fr: {
       signIn: 'Connexion', signedIn: 'Connect\u00e9', checking: 'V\u00e9rification',
@@ -134,7 +134,7 @@
       creditsModal: 'Cr\u00e9dits et pr\u00e9sence',
       latestOrder: 'Derni\u00e8re commande', home: 'ArcherLab', terms: 'Conditions', privacy: 'Confidentialit\u00e9',
       close: 'Fermer',
-      providers: { google: 'Google', email: 'E-mail', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: 'E-mail', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     de: {
       signIn: 'Anmelden', signedIn: 'Angemeldet', checking: 'Pr\u00fcfe',
@@ -149,7 +149,7 @@
       creditsModal: 'Credits & Check-in',
       latestOrder: 'Letzte Bestellung', home: 'ArcherLab', terms: 'Zahlung', privacy: 'Datenschutz',
       close: 'Schlie\u00dfen',
-      providers: { google: 'Google', email: 'E-Mail', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: 'E-Mail', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     pt: {
       signIn: 'Entrar', signedIn: 'Conectado', checking: 'Verificando',
@@ -164,7 +164,7 @@
       creditsModal: 'Cr\u00e9ditos e presen\u00e7a',
       latestOrder: '\u00daltimo pedido', home: 'ArcherLab', terms: 'Termos', privacy: 'Privacidade',
       close: 'Fechar',
-      providers: { google: 'Google', email: 'E-mail', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: 'E-mail', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     zh: {
       signIn: '\u767b\u5f55', signedIn: '\u5df2\u767b\u5f55', checking: '\u68c0\u67e5\u4e2d',
@@ -179,7 +179,7 @@
       creditsModal: '\u79ef\u5206\u4e0e\u7b7e\u5230',
       latestOrder: '\u6700\u8fd1\u8ba2\u5355', home: 'ArcherLab', terms: '\u4ed8\u8d39\u6761\u6b3e', privacy: '\u9690\u79c1',
       close: '\u5173\u95ed',
-      providers: { google: 'Google', email: '\u90ae\u7bb1', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: '\u90ae\u7bb1', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     },
     'zh-tw': {
       signIn: '\u767b\u5165', signedIn: '\u5df2\u767b\u5165', checking: '\u78ba\u8a8d\u4e2d',
@@ -194,7 +194,7 @@
       creditsModal: '\u9ede\u6578\u8207\u7c3d\u5230',
       latestOrder: '\u6700\u8fd1\u8a02\u55ae', home: 'ArcherLab', terms: '\u4ed8\u8cbb\u689d\u6b3e', privacy: '\u96b1\u79c1',
       close: '\u95dc\u9589',
-      providers: { google: 'Google', email: '\u4fe1\u7bb1', kakao: 'Kakao', naver: 'Naver', github: 'GitHub', passkey: 'Passkey' }
+      providers: { google: 'Google', email: '\u4fe1\u7bb1', kakao: 'Kakao', naver: 'Naver', discord: 'Discord', line: 'LINE', github: 'GitHub', passkey: 'Passkey' }
     }
   };
 
