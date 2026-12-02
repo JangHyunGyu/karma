@@ -1,12 +1,20 @@
 // Keep page controls clear of the floating ArcherLab account badge.
 // Usage:
 //   <script src=".../account-badge-clearance.js" defer
-//     data-targets=".link, #back"   (beside: move just to the right of the badge, 8px gap)
+//     data-targets=".link, #back"   (beside: move just to the right of the badge, 8px gap;
+//                                    if they do not fit there, wrap them to a line under the badge)
+//     data-row=".lang, #settings"   (other controls in the badge row: targets must not crowd,
+//                                    shrink or push them off screen; if they still hit the badge
+//                                    after wrapping, they join the line under the badge)
+//     data-push=".hero"             (pushed down when moved controls would cover it)
+//     data-compact                  (try <html data-account-compact> first, for page CSS
+//                                    that makes the row's controls smaller, before wrapping)
 //     data-below=".hud"             (below: push down to 8px under the badge)
 //     data-pad=".nav-inner"></script> (pad: start the row's content 8px right of the badge)
-// While beside-targets are moved, --account-clear-right on <html> holds the x
-// position (px) where free space in the badge row starts, for pages whose other
-// controls in that row need to stay clear too.
+// --account-clear-right on <html> holds the x position (px) where free space in the badge
+// row starts, for pages whose other controls in that row need to stay clear too.
+// While targets sit on the line under the badge, <html> has data-account-wrap, so page CSS
+// can make room for that line.
 // Only controls that actually share the badge's space are touched, and they
 // follow the badge when it changes width (for example after sign-in).
 (() => {
@@ -18,12 +26,18 @@
   const list = (name) => String((script && script.getAttribute(name)) || '')
     .split(',').map((s) => s.trim()).filter(Boolean);
   const besideSels = list('data-targets');
+  const rowSels = list('data-row');
+  const pushSels = list('data-push');
   const belowSels = list('data-below');
   const padSels = list('data-pad');
+  const compact = !!script && script.hasAttribute('data-compact');
   if (!besideSels.length && !belowSels.length && !padSels.length) return;
 
   const STYLE_PROPS = ['left', 'top', 'margin-left', 'margin-top', 'padding-left', 'translate'];
+  const root = document.documentElement;
   const placed = new Map();
+  const overflow = new Map();
+  const calmed = new WeakSet();
   const observed = new Set();
   let ro = null;
   let raf = 0;
@@ -36,10 +50,11 @@
     });
   }
 
-  function box(el) {
+  // layoutOnly: content that is still fading in (visibility: hidden) already has its place.
+  function box(el, layoutOnly) {
     if (!el || !el.isConnected) return null;
     const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return null;
+    if (cs.display === 'none' || (!layoutOnly && cs.visibility === 'hidden')) return null;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) return null;
     return r;
@@ -53,8 +68,24 @@
     return out;
   }
 
+  // A transition on the moved properties would make every measurement read a
+  // half-animated position, so those properties stop animating on touched controls.
+  function calm(el) {
+    if (calmed.has(el)) return;
+    calmed.add(el);
+    const cs = getComputedStyle(el);
+    const props = cs.transitionProperty.split(',').map((s) => s.trim());
+    const moving = /^(all|translate|left|top|margin(-left|-top)?|padding(-left)?)$/;
+    if (!props.some((p) => moving.test(p))) return;
+    const keep = props.flatMap((p) => (p === 'all'
+      ? ['color', 'background-color', 'border-color', 'box-shadow', 'opacity', 'transform', 'filter']
+      : (moving.test(p) ? [] : [p])));
+    el.style.setProperty('transition-property', keep.length ? keep.join(', ') : 'none');
+  }
+
   function remember(el) {
     if (placed.has(el)) return;
+    calm(el);
     const saved = {};
     STYLE_PROPS.forEach((p) => { saved[p] = el.style.getPropertyValue(p); });
     placed.set(el, saved);
@@ -69,6 +100,7 @@
       else el.style.removeProperty(p);
     });
     el.removeAttribute('data-account-clear');
+    el.removeAttribute('data-account-wrap');
     placed.delete(el);
   }
 
@@ -89,6 +121,15 @@
     if (Math.abs(dy) > 0.5) el.style.setProperty('top', `${px(cs.top) + dy}px`);
   }
 
+  // translate moves the control and its click area without changing layout,
+  // so the rest of its row stays exactly where it was.
+  function shiftBy(el, dx, dy) {
+    const cur = getComputedStyle(el).translate;
+    const [tx, ty] = !cur || cur === 'none' ? [0, 0] : cur.split(/\s+/).map(px);
+    remember(el);
+    el.style.setProperty('translate', `${(tx || 0) + dx}px ${(ty || 0) + dy}px`);
+  }
+
   function watch(els) {
     if (typeof ResizeObserver !== 'function') return;
     if (!ro) ro = new ResizeObserver(schedule);
@@ -97,37 +138,107 @@
     });
   }
 
+  // Narrowest a control may get. A select only has to show its chosen option.
+  let ruler = null;
+  function minWidth(el, n) {
+    if (el.tagName !== 'SELECT') return n.width - 1;
+    const opt = el.options[el.selectedIndex];
+    if (!opt) return n.width - 1;
+    const cs = getComputedStyle(el);
+    ruler = ruler || document.createElement('canvas').getContext('2d');
+    if (!ruler) return n.width - 1;
+    ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const need = ruler.measureText(opt.text).width + px(cs.paddingLeft) + px(cs.paddingRight)
+      + px(cs.borderLeftWidth) + px(cs.borderRightWidth) + 4;
+    return Math.min(n.width - 1, Math.ceil(need));
+  }
+
+  const hits = (a, c, gap) => a.left < c.right + gap && a.right > c.left - gap
+    && a.top < c.bottom && a.bottom > c.top;
+
   function placeAll() {
     const badge = document.querySelector(BADGE_SEL);
     const beside = nodes(besideSels);
+    const row = nodes(rowSels).filter((el) => !beside.includes(el));
+    const push = nodes(pushSels);
     const below = nodes(belowSels);
     const pad = nodes(padSels);
-    watch([badge, ...beside, ...below, ...pad]);
+    watch([badge, ...beside, ...row, ...push, ...below, ...pad]);
     // Measure every control from its own layout first.
-    [...beside, ...below, ...pad].forEach(restore);
-    document.documentElement.style.removeProperty('--account-clear-right');
+    [...beside, ...row, ...push, ...below, ...pad].forEach(restore);
+    root.style.removeProperty('--account-clear-right');
+    root.removeAttribute('data-account-wrap');
+    root.removeAttribute('data-account-compact');
     if (!badge || badge.getAttribute('data-mode') !== 'floating') return;
     const b = box(badge);
     if (!b) return;
     const sameRow = (r) => r.top < b.bottom - 2 && r.bottom > b.top + 2;
     const midY = (b.top + b.bottom) / 2;
+    const viewW = root.clientWidth || window.innerWidth;
 
-    let edge = b.right;
-    beside.forEach((el) => {
+    // Controls that sit in the badge row, with their own size and place.
+    const natural = new Map();
+    [...beside, ...row].forEach((el) => {
       const r = box(el);
       if (!r || !sameRow(r)) return;
-      if (r.left >= edge + GAP - 0.5 || r.right <= b.left) return;
-      const dy = midY - (r.top + r.bottom) / 2;
-      shiftBeside(el, edge + GAP - r.left, Math.abs(dy) <= 16 ? dy : 0);
-      edge = Math.max(edge, el.getBoundingClientRect().right);
-      document.documentElement.style.setProperty('--account-clear-right', `${Math.ceil(edge + GAP)}px`);
+      natural.set(el, r);
+      overflow.set(el, el.scrollWidth - el.clientWidth);
     });
+    // Left to right, each control that the badge (or a control moved before it)
+    // would cover moves just past it.
+    const order = beside.filter((el) => natural.has(el))
+      .sort((p, q) => natural.get(p).left - natural.get(q).left);
+    const besideAll = () => {
+      const moved = [];
+      let edge = b.right;
+      order.forEach((el) => {
+        const r = box(el);
+        if (!r || r.left >= edge + GAP - 0.5 || r.right <= b.left) return;
+        const dy = midY - (r.top + r.bottom) / 2;
+        shiftBeside(el, edge + GAP - r.left, Math.abs(dy) <= 16 ? dy : 0);
+        moved.push(el);
+        edge = Math.max(edge, el.getBoundingClientRect().right);
+        root.style.setProperty('--account-clear-right', `${Math.ceil(edge + GAP)}px`);
+      });
+      return moved;
+    };
+    let inWay = besideAll();
+
+    if (inWay.length && !rowFits(inWay, row, natural, b, viewW)) {
+      let fits = false;
+      if (compact) {
+        inWay.forEach(restore);
+        root.setAttribute('data-account-compact', '');
+        // Smaller controls have their own natural size.
+        [...beside, ...row].forEach((el) => {
+          const r = natural.has(el) && box(el);
+          if (!r) return;
+          natural.set(el, r);
+          overflow.set(el, el.scrollWidth - el.clientWidth);
+        });
+        inWay = besideAll();
+        fits = rowFits(inWay, row, natural, b, viewW);
+        if (!fits) {
+          inWay.forEach(restore);
+          root.removeAttribute('data-account-compact');
+          [...beside, ...row].forEach((el) => {
+            const r = natural.has(el) && box(el);
+            if (!r) return;
+            natural.set(el, r);
+            overflow.set(el, el.scrollWidth - el.clientWidth);
+          });
+          inWay = besideAll();
+        }
+      }
+      if (!fits) wrap(inWay, row, natural, b, viewW);
+    }
+    if (inWay.length) pushClear(push, [...beside, ...row].filter((el) => placed.has(el)));
 
     below.forEach((el) => {
       const r = box(el);
       if (!r) return;
-      const hits = r.left < b.right + GAP && r.right > b.left - GAP && r.top < b.bottom + GAP && r.bottom > b.top;
-      if (!hits) return;
+      const hit = r.left < b.right + GAP && r.right > b.left - GAP && r.top < b.bottom + GAP && r.bottom > b.top;
+      if (!hit) return;
       remember(el);
       el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + (b.bottom + GAP - r.top)}px`);
     });
@@ -143,12 +254,96 @@
     });
   }
 
+  // True when every control in the badge row keeps its size, stays on screen
+  // and stays clear of the badge and of each other.
+  function rowFits(moved, row, natural, b, viewW) {
+    const all = [...moved, ...row.filter((el) => natural.has(el))];
+    const rects = all.map((el) => box(el));
+    for (let i = 0; i < all.length; i += 1) {
+      const el = all[i];
+      const r = rects[i];
+      const n = natural.get(el);
+      if (!r || !n) continue;
+      if (r.width < minWidth(el, n) || r.right > viewW - 2 || r.left < 0) return false;
+      if (el.tagName !== 'SELECT' && el.scrollWidth - el.clientWidth > (overflow.get(el) || 0) + 1) return false;
+      if (hits(r, b, GAP / 2)) return false;
+      for (let j = i + 1; j < all.length; j += 1) {
+        if (rects[j] && hits(r, rects[j], GAP / 2)) return false;
+      }
+    }
+    return true;
+  }
+
+  // Not enough room beside the badge: put the targets on a line under it,
+  // starting at the badge's left edge, 8px apart, never past the screen edge.
+  function wrap(targets, row, natural, b, viewW) {
+    targets.forEach(restore);
+    root.setAttribute('data-account-wrap', '');
+    root.style.setProperty('--account-clear-right', `${Math.ceil(b.right + GAP)}px`);
+    const stay = row.filter((el) => natural.has(el));
+    const crowded = stay.filter((el) => {
+      const r = box(el);
+      const n = natural.get(el);
+      return !r || r.width < minWidth(el, n) || r.right > viewW - 2 || hits(r, b, GAP / 2);
+    });
+    if (crowded.length) root.style.removeProperty('--account-clear-right');
+    const moving = [...targets, ...crowded];
+    const fixed = stay.filter((el) => !crowded.includes(el)).map(box).filter(Boolean);
+    const maxRight = viewW - Math.max(b.left, GAP);
+    let x = b.left;
+    let y = b.bottom + GAP;
+    let lineH = 0;
+    moving.forEach((el) => {
+      const r = box(el);
+      if (!r) return;
+      for (let guard = 0; guard < 20; guard += 1) {
+        if (x > b.left && x + r.width > maxRight) {
+          x = b.left;
+          y += lineH + GAP;
+          lineH = 0;
+        }
+        const spot = { left: x, right: x + r.width, top: y, bottom: y + r.height };
+        const block = fixed.find((f) => hits(spot, f, GAP));
+        if (!block) break;
+        x = block.right + GAP;
+      }
+      shiftBy(el, x - r.left, y - r.top);
+      el.setAttribute('data-account-wrap', '');
+      fixed.push({ left: x, right: x + r.width, top: y, bottom: y + r.height });
+      x += r.width + GAP;
+      lineH = Math.max(lineH, r.height);
+    });
+  }
+
+  // Content that a moved control would now cover starts 8px under it instead.
+  function pushClear(push, moved) {
+    const rects = moved.map((el) => box(el)).filter(Boolean);
+    if (!rects.length) return;
+    push.forEach((el) => {
+      const r = box(el, true);
+      if (!r) return;
+      const over = rects.filter((m) => m.left < r.right && m.right > r.left && m.top < r.bottom);
+      if (!over.length) return;
+      const bottom = Math.max(...over.map((m) => m.bottom));
+      // Centred layouts move an element by only part of its added margin, so re-measure.
+      for (let i = 0; i < 4; i += 1) {
+        const now = box(el, true);
+        const need = now ? bottom + GAP - now.top : 0;
+        if (need < 0.5) break;
+        remember(el);
+        el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + need}px`);
+      }
+    });
+  }
+
   function start() {
     placeAll();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule).catch(() => {});
     window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
     window.addEventListener('load', schedule);
+    // Entrance animations end in a different place from where they start.
+    document.addEventListener('animationend', schedule, true);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
     if (typeof MutationObserver === 'function') {
       new MutationObserver(schedule).observe(document.body, { childList: true });
