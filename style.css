@@ -1232,3 +1232,29 @@ body .tarot-card.selected .card-back {
   .seo-content { margin: 28px 14px 48px; padding: 20px; }
   .seo-content__grid { grid-template-columns: 1fr; }
 }
+
+/* Account trigger matches Karma celestial enamel controls */
+archerlab-account-badge[data-account-theme="karma"]::part(trigger) {
+  min-height: 40px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #8a7046;
+  color: #f9e8bc;
+  background: linear-gradient(#160f2999, #160f2999), var(--karma-button-art) center / 100% 100% no-repeat;
+  box-shadow: 0 3px 0 #100817, 0 4px 12px #00000030;
+  text-shadow: 0 1px 2px #00000080;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  archerlab-account-badge[data-account-theme="karma"]::part(trigger):hover {
+    filter: brightness(1.12);
+    border-color: #f5d778;
+  }
+}
+@media (max-width: 639px) {
+  archerlab-account-badge[data-account-theme="karma"]::part(trigger) {
+    min-height: 36px;
+    padding: 4px 10px 4px 7px;
+  }
+}
