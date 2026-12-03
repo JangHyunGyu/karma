@@ -51,7 +51,7 @@
   var scriptEl = document.currentScript || document.querySelector('script[data-archerlab-account]');
   var configuredPos = scriptEl && scriptEl.getAttribute('data-account-position');
   var VALID_POS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-  var floatPosition = VALID_POS.indexOf(configuredPos) !== -1 ? configuredPos : 'bottom-left';
+  var floatPosition = VALID_POS.indexOf(configuredPos) !== -1 ? configuredPos : 'top-right';
   var configuredTheme = scriptEl && scriptEl.getAttribute('data-account-theme');
   var VALID_THEMES = [
     'default', 'archerlab', 'harem', 'harem-light', 'cupid', 'chatbot', 'walkwithme',
