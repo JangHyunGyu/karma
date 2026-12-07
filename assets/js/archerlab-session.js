@@ -231,6 +231,33 @@
     } catch (_e) {}
     return url;
   }
+  function isFramed() {
+    try { return window.top !== window; } catch (_e) { return true; }
+  }
+  function navigateTop(url) {
+    if (isFramed()) {
+      var postedToHub = false;
+      try {
+        if (document.referrer && new URL(document.referrer).origin === 'https://archerlab.dev' && window.top && typeof window.top.postMessage === 'function') {
+          window.top.postMessage({ type: 'archerlab:navigate-top', url: url }, 'https://archerlab.dev');
+          postedToHub = true;
+        }
+      } catch (_e0) {}
+      try {
+        if (window.top && window.top.location) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (_e1) {}
+      if (postedToHub) return;
+      try {
+        var opened = window.open(url, '_blank', 'noopener');
+        if (opened) return;
+      } catch (_e2) {}
+      return;
+    }
+    location.assign(url);
+  }
   function initials(name) {
     var trimmed = String(name || '').trim();
     if (!trimmed) return 'A';
@@ -706,7 +733,13 @@
     }
     var accountLink = createEl('a', 'menu-link', t('account'));
     accountLink.href = buildAccountUrl('/account');
+    accountLink.target = '_top';
     accountLink.setAttribute('data-action', 'manage');
+    accountLink.addEventListener('click', function (ev) {
+      if (!isFramed() || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+      ev.preventDefault();
+      navigateTop(accountLink.href);
+    });
     actions.appendChild(accountLink);
 
     var outBtn = createEl('button', 'menu-btn menu-btn--logout', logoutConfirm ? t('signOutConfirm') : t('signOut'));
@@ -733,10 +766,13 @@
     var footer = createEl('div', 'menu-footer');
     var homeA = createEl('a', '', t('home'));
     homeA.href = 'https://archerlab.dev/';
+    homeA.target = '_top';
     var termsA = createEl('a', '', t('terms'));
     termsA.href = 'https://archerlab.dev/terms#paid-services';
+    termsA.target = '_top';
     var privA = createEl('a', '', t('privacy'));
     privA.href = 'https://archerlab.dev/privacy';
+    privA.target = '_top';
     footer.appendChild(homeA);
     footer.appendChild(termsA);
     footer.appendChild(privA);
@@ -901,7 +937,7 @@
           else clearLogoutArm();
           renderBadge();
         } else {
-          location.assign(buildAccountUrl('/'));
+          navigateTop(buildAccountUrl('/'));
         }
       });
       badgeRoot.appendChild(style);
