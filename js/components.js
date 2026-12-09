@@ -730,12 +730,12 @@ function createLocationSelect(containerId, selectId, onChangeFn) {
   const labelWrap = document.createElement('div');
   labelWrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:4px';
   const tip = document.createElement('span');
-  tip.style.cssText = 'font-size:0.7rem;color:#666;cursor:pointer;border:1px solid rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px';
+  tip.style.cssText = 'font-size:0.78rem;color:#c4baa9;cursor:pointer;border:1px solid rgba(223,190,122,0.32);padding:2px 8px;border-radius:10px';
   tip.dataset.ko = '이게 뭐예요?';
   tip.dataset.en = "What's this?";
   tip.textContent = lang === 'en' ? "What's this?" : '이게 뭐예요?';
   const tipBox = document.createElement('div');
-  tipBox.style.cssText = 'display:none;font-size:0.72rem;color:#999;background:rgba(255,255,255,0.05);padding:10px;border-radius:4px;margin-bottom:8px;line-height:1.6';
+  tipBox.style.cssText = 'display:none;font-size:0.8rem;color:#b8ae9e;background:rgba(255,255,255,0.05);padding:10px;border-radius:4px;margin-bottom:8px;line-height:1.6';
   tipBox.dataset.ko = '사주는 태어난 지역의 태양 시각과 절기를 기준으로 계산합니다. 해외에서 태어났다면 현지 시간대를 선택해 주세요. 목록에 해당 국가나 도시가 없다면 UTC 시간대가 같은 지역을 고르면 됩니다.';
   tipBox.dataset.en = 'Saju is based on the celestial positions at the moment of birth. Since time zones differ by country, selecting your birth location ensures accurate calculation. If your birth country or region is not listed, choose another region with the same UTC offset.';
   tipBox.textContent = lang === 'en' ? tipBox.dataset.en : tipBox.dataset.ko;
@@ -792,35 +792,8 @@ function restoreShareInput(input) {
 }
 
 // 초기화
-function enableKarmaClickBursts() { var __oc17, __oc18;
-  const reduceMotion = (((__oc18 = (__oc17 = window.matchMedia) === null || __oc17 === void 0 ? void 0 : __oc17.call(window, '(prefers-reduced-motion: reduce)')) === null || __oc18 === void 0 ? void 0 : __oc18.matches));
-  if (reduceMotion) return;
-
-  const interactiveSelector = [
-    'a',
-    'button',
-    '[role="button"]',
-    '.menu-card',
-    '.entry-card',
-    '.match-card',
-    '.tarot-card',
-    '.combo-trigger',
-    '.combo-option',
-    '.card[data-href]'
-  ].join(',');
-
-  document.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || !(event.target instanceof Element)) return;
-    const target = event.target.closest(interactiveSelector);
-    if (!target || target.closest('.karma-click-burst') || target.closest('.disabled, [disabled]')) return;
-
-    const burst = document.createElement('span');
-    burst.className = 'karma-click-burst';
-    burst.style.left = event.clientX + 'px';
-    burst.style.top = event.clientY + 'px';
-    document.body.appendChild(burst);
-    burst.addEventListener('animationend', () => burst.remove(), { once: true });
-  }, { passive: true });
+function enableKarmaClickBursts() {
+  return;
 }
 
 // ===== imagegen 기반 UI 아이콘 치환 =====
@@ -1018,10 +991,8 @@ function injectGeneratedIconCss() {
     .karma-inline-icon img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 7px rgba(201,160,68,0.28))}
     h2 .karma-inline-icon,h3 .karma-inline-icon{width:1.18em;height:1.18em;vertical-align:-0.04em}
     .home-nav .karma-inline-icon,.btn .karma-inline-icon,.archerlab-link .karma-inline-icon{width:1.15em;height:1.15em;margin-right:0.18em}
-    .lang-select-wrap::before{content:'';position:absolute;left:9px;top:50%;width:18px;height:18px;transform:translateY(-50%);background-image:url('${karmaIconPngUrl('util-language')}');background-image:${karmaIconImageSet('util-language')};background-position:center;background-size:contain;background-repeat:no-repeat;z-index:1;pointer-events:none;filter:drop-shadow(0 0 6px rgba(201,160,68,0.32))}
-    select.lang-select{padding-left:32px!important}
-    .menu-icon img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 18px rgba(201,160,68,0.36));transition:transform .3s,filter .3s}
-    .menu-card:hover .menu-icon img{transform:scale(1.08);filter:drop-shadow(0 6px 22px rgba(201,160,68,0.58))}
+    .menu-icon img:not(.menu-photo){width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 18px rgba(201,160,68,0.36));transition:transform .3s,filter .3s}
+    .menu-card:hover .menu-icon img:not(.menu-photo){transform:scale(1.08);filter:drop-shadow(0 6px 22px rgba(201,160,68,0.58))}
     .upload-area .upload-visual{font-size:0!important;line-height:0}
     .upload-area .upload-visual img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 8px 28px rgba(201,160,68,0.24))}
     .spinner::before{content:''!important;background-image:url('${karmaIconPngUrl('util-loading')}');background-image:${karmaIconImageSet('util-loading')};background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 0 15px rgba(255,217,61,0.45))}
@@ -1145,6 +1116,7 @@ function applyGeneratedServiceIcons() {
     'service-matching',
   ];
   document.querySelectorAll('.menu-grid .menu-card .menu-icon').forEach((icon, index) => {
+    if (icon.querySelector('.menu-photo')) return;
     const name = order[index] || 'service-soon';
     icon.innerHTML = karmaIconPictureHtml(name);
   });
