@@ -156,7 +156,21 @@
   const hits = (a, c, gap) => a.left < c.right + gap && a.right > c.left - gap
     && a.top < c.bottom && a.bottom > c.top;
 
+  let isPlacing = false;
+  let bodyObserver = null;
+
   function placeAll() {
+    if (isPlacing) return;
+    isPlacing = true;
+    try {
+      runPlaceAll();
+    } finally {
+      if (bodyObserver) bodyObserver.takeRecords();
+      isPlacing = false;
+    }
+  }
+
+  function runPlaceAll() {
     const badge = document.querySelector(BADGE_SEL);
     const beside = nodes(besideSels);
     const row = nodes(rowSels).filter((el) => !beside.includes(el));
@@ -245,13 +259,21 @@
       if (!fits) wrap(inWay, row, natural, b, viewW, isRight);
     }
     if (inWay.length) pushClear(push, [...beside, ...row].filter((el) => placed.has(el)));
+    if (inWay.length === 0 && !root.hasAttribute('data-account-wrap')) {
+      if (isRight) root.style.setProperty('--account-clear-left', `${Math.ceil(viewW - b.left + GAP)}px`);
+      else root.style.setProperty('--account-clear-right', `${Math.ceil(b.right + GAP)}px`);
+    }
+    const topObstacles = [b, ...[...beside, ...row].filter((el) => placed.has(el)).map((el) => box(el)).filter(Boolean)];
 
     below.forEach((el) => {
       const r = box(el);
       if (!r) return;
-      const hit = r.left < b.right + GAP && r.right > b.left - GAP && r.top < b.bottom + GAP && r.bottom > b.top;
-      if (!hit) return;
-      settleDown(el, b.bottom + GAP);
+      const hitObs = topObstacles.filter((obs) =>
+        r.left < obs.right + GAP && r.right > obs.left - GAP &&
+        r.top < obs.bottom + GAP && r.bottom > obs.top
+      );
+      if (!hitObs.length) return;
+      settleDown(el, Math.max(...hitObs.map((o) => o.bottom)) + GAP);
     });
 
     pad.forEach((el) => {
@@ -407,9 +429,23 @@
     window.addEventListener('load', schedule);
     // Entrance animations end in a different place from where they start.
     document.addEventListener('animationend', schedule, true);
+    window.addEventListener('archerlab:session', schedule);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
     if (typeof MutationObserver === 'function') {
-      new MutationObserver(schedule).observe(document.body, { childList: true });
+      bodyObserver = new MutationObserver((mutations) => {
+        if (isPlacing) return;
+        const relevant = mutations.some((m) => {
+          const t = m.target;
+          return !t || !t.closest || !t.closest('archerlab-account-portal');
+        });
+        if (relevant) schedule();
+      });
+      bodyObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'data-screen', 'data-state']
+      });
     }
   }
 

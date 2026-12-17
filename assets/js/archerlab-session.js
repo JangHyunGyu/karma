@@ -53,6 +53,8 @@
   var VALID_POS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   var floatPosition = VALID_POS.indexOf(configuredPos) !== -1 ? configuredPos : 'top-right';
   var configuredTheme = scriptEl && scriptEl.getAttribute('data-account-theme');
+  var configuredDensity = scriptEl && scriptEl.getAttribute('data-account-density');
+  var configuredShowName = scriptEl && scriptEl.getAttribute('data-account-show-name');
   var VALID_THEMES = [
     'default', 'archerlab', 'harem', 'harem-light', 'cupid', 'chatbot', 'walkwithme',
     'golf', 'itstory', 'itstory-dark', 'news', 'webtoon', 'game', 'karma', 'nevergrad',
@@ -67,12 +69,13 @@
     ko: {
       signIn: '\ub85c\uadf8\uc778', signedIn: '\ub85c\uadf8\uc778\ub428', checking: '\ud655\uc778 \uc911',
       account: '\ub0b4 \uacc4\uc815 \u00b7 \uc774\uc6a9\uad8c \u00b7 \ud328\uc2a4\ud0a4',
+      accountBilling: '\ub0b4 \uacc4\uc815 \u00b7 \uad6c\ub3c5 \u00b7 \ud06c\ub808\ub527',
       signOut: '\ubaa8\ub4e0 \uc11c\ube44\uc2a4\uc5d0\uc11c \ub85c\uadf8\uc544\uc6c3',
       signOutConfirm: '\ud55c \ubc88 \ub354 \ub204\ub974\uba74 \ubaa8\ub4e0 \uc11c\ube44\uc2a4\uc5d0\uc11c \ub85c\uadf8\uc544\uc6c3\ub3fc\uc694',
       edit: '\uc774\ub984 \ubcc0\uacbd', save: '\uc800\uc7a5', cancel: '\ucde8\uc18c',
       nameSaved: '\uc774\ub984\uc744 \ubc14\uaf2c\uc5b4\uc694.', nameError: '1~40\uc790\ub85c \uc785\ub825\ud574 \uc8fc\uc138\uc694.',
-      creditsLabel: '\uacf5\uc6a9 \ud06c\ub808\ub527', passesLabel: '\uc774\uc6a9\uad8c',
-      creditsEmpty: '\ubbf8\uc0dd\uc131 (+1,000\uc6d0)', creditsFail: '\ud655\uc778 \ubd88\uac00',
+      creditsLabel: '\uacf5\uc6a9 \ud06c\ub808\ub527', passesLabel: '\uc774\uc6a9\uad8c', subLabel: '\uc6d4\uac04 \uad6c\ub3c5',
+      creditsUnit: '\ud06c\ub808\ub527', creditsEmpty: '\ubbf8\uc0dd\uc131 (+1,000 \ud06c\ub808\ub527)', creditsFail: '\ud655\uc778 \ubd88\uac00',
       noPasses: '\ud65c\uc131 \uc774\uc6a9\uad8c \uc5c6\uc74c', loading: '\ubd88\ub7ec\uc624\ub294 \uc911...',
       creditsModal: '\ud06c\ub808\ub527 \u00b7 \ucd9c\uc11d\uccb4\ud06c',
       latestOrder: '\ucd5c\uadfc \uacb0\uc81c', home: 'ArcherLab', terms: '\uc720\ub8cc\u00b7\ud658\ubd88', privacy: '\uac1c\uc778\uc815\ubcf4',
@@ -82,12 +85,13 @@
     en: {
       signIn: 'Sign in', signedIn: 'Signed in', checking: 'Checking',
       account: 'Account \u00b7 Passes \u00b7 Passkeys',
+      accountBilling: 'Account \u00b7 Plans \u00b7 Credits',
       signOut: 'Sign out everywhere',
       signOutConfirm: 'Tap again to confirm sign-out everywhere',
       edit: 'Edit', save: 'Save', cancel: 'Cancel',
       nameSaved: 'Display name updated.', nameError: 'Enter 1 to 40 characters.',
-      creditsLabel: 'Shared credits', passesLabel: 'Service passes',
-      creditsEmpty: 'Not created (+\u20a91,000)', creditsFail: 'Unavailable',
+      creditsLabel: 'Shared credits', passesLabel: 'Service passes', subLabel: 'Monthly plan',
+      creditsUnit: 'Credits', creditsEmpty: 'Not created (+1,000 Credits)', creditsFail: 'Unavailable',
       noPasses: 'No active passes', loading: 'Loading...',
       creditsModal: 'Credits & daily check-in',
       latestOrder: 'Latest order', home: 'ArcherLab', terms: 'Paid & refunds', privacy: 'Privacy',
@@ -97,12 +101,13 @@
     ja: {
       signIn: '\u30ed\u30b0\u30a4\u30f3', signedIn: '\u30ed\u30b0\u30a4\u30f3\u4e2d', checking: '\u78ba\u8a8d\u4e2d',
       account: '\u30a2\u30ab\u30a6\u30f3\u30c8 \u00b7 \u5229\u7528\u6a29 \u00b7 \u30d1\u30b9\u30ad\u30fc',
+      accountBilling: '\u30a2\u30ab\u30a6\u30f3\u30c8 \u00b7 \u30d7\u30e9\u30f3 \u00b7 \u30af\u30ec\u30b8\u30c3\u30c8',
       signOut: '\u3059\u3079\u3066\u306e\u30b5\u30fc\u30d3\u30b9\u304b\u3089\u30ed\u30b0\u30a2\u30a6\u30c8',
       signOutConfirm: '\u3082\u3046\u4e00\u5ea6\u62bc\u3059\u3068\u30ed\u30b0\u30a2\u30a6\u30c8\u3057\u307e\u3059',
       edit: '\u5909\u66f4', save: '\u4fdd\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u540d\u524d\u3092\u66f4\u65b0\u3057\u307e\u3057\u305f\u3002', nameError: '1\u301c40\u6587\u5b57\u3067\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002',
-      creditsLabel: '\u5171\u901a\u30af\u30ec\u30b8\u30c3\u30c8', passesLabel: '\u5229\u7528\u6a29',
-      creditsEmpty: '\u672a\u4f5c\u6210 (+\u20a91,000)', creditsFail: '\u78ba\u8a8d\u4e0d\u53ef',
+      creditsLabel: '\u5171\u901a\u30af\u30ec\u30b8\u30c3\u30c8', passesLabel: '\u5229\u7528\u6a29', subLabel: '\u6708\u984d\u30d7\u30e9\u30f3',
+      creditsUnit: '\u30af\u30ec\u30b8\u30c3\u30c8', creditsEmpty: '\u672a\u4f5c\u6210 (+1,000 \u30af\u30ec\u30b8\u30c3\u30c8)', creditsFail: '\u78ba\u8a8d\u4e0d\u53ef',
       noPasses: '\u6709\u52b9\u306a\u5229\u7528\u6a29\u306a\u3057', loading: '\u8aad\u307f\u8fbc\u307f\u4e2d...',
       creditsModal: '\u30af\u30ec\u30b8\u30c3\u30c8 \u00b7 \u51fa\u5e2d\u78ba\u8a8d',
       latestOrder: '\u6700\u8fd1\u306e\u6ce8\u6587', home: 'ArcherLab', terms: '\u6709\u6599\u30fb\u8fd4\u91d1', privacy: '\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc',
@@ -112,12 +117,13 @@
     es: {
       signIn: 'Iniciar sesi\u00f3n', signedIn: 'Conectado', checking: 'Comprobando',
       account: 'Cuenta \u00b7 Pases \u00b7 Llaves',
+      accountBilling: 'Cuenta \u00b7 Planes \u00b7 Cr\u00e9ditos',
       signOut: 'Cerrar sesi\u00f3n en todo',
       signOutConfirm: 'Pulsa otra vez para cerrar sesi\u00f3n en todo',
       edit: 'Editar', save: 'Guardar', cancel: 'Cancelar',
       nameSaved: 'Nombre actualizado.', nameError: 'Usa entre 1 y 40 caracteres.',
-      creditsLabel: 'Cr\u00e9ditos compartidos', passesLabel: 'Pases de servicio',
-      creditsEmpty: 'Sin crear (+\u20a91,000)', creditsFail: 'No disponible',
+      creditsLabel: 'Cr\u00e9ditos compartidos', passesLabel: 'Pases de servicio', subLabel: 'Plan mensual',
+      creditsUnit: 'Cr\u00e9ditos', creditsEmpty: 'Sin crear (+1,000 Cr\u00e9ditos)', creditsFail: 'No disponible',
       noPasses: 'Sin pases activos', loading: 'Cargando...',
       creditsModal: 'Cr\u00e9ditos y asistencia',
       latestOrder: '\u00daltimo pedido', home: 'ArcherLab', terms: 'Pagos', privacy: 'Privacidad',
@@ -127,12 +133,13 @@
     fr: {
       signIn: 'Connexion', signedIn: 'Connect\u00e9', checking: 'V\u00e9rification',
       account: 'Compte \u00b7 Pass \u00b7 Cl\u00e9s',
+      accountBilling: 'Compte \u00b7 Abonnements \u00b7 Cr\u00e9dits',
       signOut: 'Se d\u00e9connecter partout',
       signOutConfirm: 'Appuyez encore pour tout d\u00e9connecter',
       edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler',
       nameSaved: 'Nom mis \u00e0 jour.', nameError: 'Entre 1 et 40 caract\u00e8res.',
-      creditsLabel: 'Cr\u00e9dits partag\u00e9s', passesLabel: 'Pass de service',
-      creditsEmpty: 'Non cr\u00e9\u00e9 (+\u20a91,000)', creditsFail: 'Indisponible',
+      creditsLabel: 'Cr\u00e9dits partag\u00e9s', passesLabel: 'Pass de service', subLabel: 'Abonnement',
+      creditsUnit: 'Cr\u00e9dits', creditsEmpty: 'Non cr\u00e9\u00e9 (+1,000 Cr\u00e9dits)', creditsFail: 'Indisponible',
       noPasses: 'Aucun pass actif', loading: 'Chargement...',
       creditsModal: 'Cr\u00e9dits et pr\u00e9sence',
       latestOrder: 'Derni\u00e8re commande', home: 'ArcherLab', terms: 'Conditions', privacy: 'Confidentialit\u00e9',
@@ -142,12 +149,13 @@
     de: {
       signIn: 'Anmelden', signedIn: 'Angemeldet', checking: 'Pr\u00fcfe',
       account: 'Konto \u00b7 P\u00e4sse \u00b7 Passkeys',
+      accountBilling: 'Konto \u00b7 Abos \u00b7 Credits',
       signOut: '\u00dcberall abmelden',
       signOutConfirm: 'Erneut klicken zum Abmelden',
       edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen',
       nameSaved: 'Name aktualisiert.', nameError: '1 bis 40 Zeichen eingeben.',
-      creditsLabel: 'Geteilte Credits', passesLabel: 'Service-P\u00e4sse',
-      creditsEmpty: 'Nicht erstellt (+\u20a91,000)', creditsFail: 'Nicht verf\u00fcgbar',
+      creditsLabel: 'Geteilte Credits', passesLabel: 'Service-P\u00e4sse', subLabel: 'Monatsabo',
+      creditsUnit: 'Credits', creditsEmpty: 'Nicht erstellt (+1,000 Credits)', creditsFail: 'Nicht verf\u00fcgbar',
       noPasses: 'Keine aktiven P\u00e4sse', loading: 'Laden...',
       creditsModal: 'Credits & Check-in',
       latestOrder: 'Letzte Bestellung', home: 'ArcherLab', terms: 'Zahlung', privacy: 'Datenschutz',
@@ -157,12 +165,13 @@
     pt: {
       signIn: 'Entrar', signedIn: 'Conectado', checking: 'Verificando',
       account: 'Conta \u00b7 Passes \u00b7 Chaves',
+      accountBilling: 'Conta \u00b7 Planos \u00b7 Cr\u00e9ditos',
       signOut: 'Sair de tudo',
       signOutConfirm: 'Toque novamente para sair de tudo',
       edit: 'Editar', save: 'Salvar', cancel: 'Cancelar',
       nameSaved: 'Nome atualizado.', nameError: 'Use de 1 a 40 caracteres.',
-      creditsLabel: 'Cr\u00e9ditos compartilhados', passesLabel: 'Passes',
-      creditsEmpty: 'N\u00e3o criado (+\u20a91,000)', creditsFail: 'Indispon\u00edvel',
+      creditsLabel: 'Cr\u00e9ditos compartilhados', passesLabel: 'Passes', subLabel: 'Plano mensal',
+      creditsUnit: 'Cr\u00e9ditos', creditsEmpty: 'N\u00e3o criado (+1,000 Cr\u00e9ditos)', creditsFail: 'Indispon\u00edvel',
       noPasses: 'Sem passes ativos', loading: 'Carregando...',
       creditsModal: 'Cr\u00e9ditos e presen\u00e7a',
       latestOrder: '\u00daltimo pedido', home: 'ArcherLab', terms: 'Termos', privacy: 'Privacidade',
@@ -172,12 +181,13 @@
     zh: {
       signIn: '\u767b\u5f55', signedIn: '\u5df2\u767b\u5f55', checking: '\u68c0\u67e5\u4e2d',
       account: '\u8d26\u53f7 \u00b7 \u6743\u76ca \u00b7 \u901a\u884c\u5bc6\u94a5',
+      accountBilling: '\u8d26\u53f7 \u00b7 \u8ba2\u9605 \u00b7 \u79ef\u5206',
       signOut: '\u9000\u51fa\u6240\u6709\u670d\u52a1',
       signOutConfirm: '\u518d\u6b21\u70b9\u51fb\u5373\u53ef\u9000\u51fa\u6240\u6709\u670d\u52a1',
       edit: '\u4fee\u6539', save: '\u4fdd\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u6635\u79f0\u5df2\u66f4\u65b0\u3002', nameError: '\u8bf7\u8f93\u5165 1~40 \u4e2a\u5b57\u7b26\u3002',
-      creditsLabel: '\u5171\u4eab\u79ef\u5206', passesLabel: '\u670d\u52a1\u6743\u76ca',
-      creditsEmpty: '\u672a\u521b\u5efa (+\u20a91,000)', creditsFail: '\u6682\u65e0\u6570\u636e',
+      creditsLabel: '\u5171\u4eab\u79ef\u5206', passesLabel: '\u670d\u52a1\u6743\u76ca', subLabel: '\u5305\u6708\u8ba2\u9605',
+      creditsUnit: '\u79ef\u5206', creditsEmpty: '\u672a\u521b\u5efa (+1,000 \u79ef\u5206)', creditsFail: '\u6682\u65e0\u6570\u636e',
       noPasses: '\u6682\u65e0\u751f\u6548\u6743\u76ca', loading: '\u52a0\u8f7d\u4e2d...',
       creditsModal: '\u79ef\u5206\u4e0e\u7b7e\u5230',
       latestOrder: '\u6700\u8fd1\u8ba2\u5355', home: 'ArcherLab', terms: '\u4ed8\u8d39\u6761\u6b3e', privacy: '\u9690\u79c1',
@@ -187,12 +197,13 @@
     'zh-tw': {
       signIn: '\u767b\u5165', signedIn: '\u5df2\u767b\u5165', checking: '\u78ba\u8a8d\u4e2d',
       account: '\u5e33\u865f \u00b7 \u6b0a\u76ca \u00b7 \u901a\u884c\u5bc6\u9470',
+      accountBilling: '\u5e33\u865f \u00b7 \u8a02\u95b1 \u00b7 \u9ede\u6578',
       signOut: '\u767b\u51fa\u6240\u6709\u670d\u52d9',
       signOutConfirm: '\u518d\u6b21\u9ede\u64ca\u5373\u53ef\u767b\u51fa\u6240\u6709\u670d\u52d9',
       edit: '\u4fee\u6539', save: '\u5132\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u66b1\u7a31\u5df2\u66f4\u65b0\u3002', nameError: '\u8acb\u8f38\u5165 1~40 \u500b\u5b57\u5143\u3002',
-      creditsLabel: '\u5171\u7528\u9ede\u6578', passesLabel: '\u670d\u52d9\u6b0a\u76ca',
-      creditsEmpty: '\u5c1a\u672a\u5efa\u7acb (+\u20a91,000)', creditsFail: '\u7121\u6cd5\u67e5\u8a62',
+      creditsLabel: '\u5171\u7528\u9ede\u6578', passesLabel: '\u670d\u52d9\u6b0a\u76ca', subLabel: '\u6708\u8cbb\u8a02\u95b1',
+      creditsUnit: '\u9ede\u6578', creditsEmpty: '\u5c1a\u672a\u5efa\u7acb (+1,000 \u9ede\u6578)', creditsFail: '\u7121\u6cd5\u67e5\u8a62',
       noPasses: '\u7121\u751f\u6548\u6b0a\u76ca', loading: '\u8f09\u5165\u4e2d...',
       creditsModal: '\u9ede\u6578\u8207\u7c3d\u5230',
       latestOrder: '\u6700\u8fd1\u8a02\u55ae', home: 'ArcherLab', terms: '\u4ed8\u8cbb\u689d\u6b3e', privacy: '\u96b1\u79c1',
@@ -214,7 +225,15 @@
   function accountLang() {
     return detectLang() === 'ko' ? 'ko' : 'en';
   }
-  function formatMoney(amount) {
+  function formatCredits(amount) {
+    var lang = detectLang();
+    var locale = lang === 'ko' ? 'ko-KR' : 'en-US';
+    var formatted = Number(amount || 0).toLocaleString(locale);
+    return formatted + ' ' + t('creditsUnit');
+  }
+  function formatPrice(amount, currency) {
+    var cur = String(currency || 'KRW').toUpperCase();
+    if (cur === 'USD') return '$' + (Number(amount || 0) / 100).toFixed(2);
     var lang = detectLang();
     var locale = lang === 'ko' ? 'ko-KR' : 'en-US';
     var formatted = Number(amount || 0).toLocaleString(locale);
@@ -359,14 +378,15 @@
     '--al-input-bg:rgba(8,10,15,0.9);--al-btn-fg:#16120b;--al-danger:#fca5a5;--al-danger-bg:rgba(239,68,68,0.14);--al-shadow:0 4px 16px rgba(0,0,0,0.22);}',
     ':host([data-account-theme="harem"]){--al-bg:rgba(34,16,23,0.92);--al-bg-hover:rgba(50,18,30,0.96);--al-border:#705443;--al-border-hover:#bc8d59;--al-text:#eed8bb;--al-accent:#e6be60;--al-avatar-bg:rgba(188,141,89,0.24);--al-avatar-text:#fff1d6;--al-menu-bg:rgba(24,11,18,0.98);--al-radius:9px}',
     ':host([data-account-theme="harem-light"]){--al-bg:rgba(255,255,255,0.95);--al-bg-hover:#f5effa;--al-border:#d7c6e4;--al-border-hover:#724394;--al-text:#29232f;--al-muted:#675e70;--al-accent:#724394;--al-avatar-bg:#efe4f7;--al-avatar-text:#552f72;--al-menu-bg:#ffffff;--al-card-bg:#fbf8fc;--al-line:#e7ddec;--al-input-bg:#fbf8fc;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:10px;--al-shadow:0 2px 8px rgba(114,67,148,0.12)}',
-    ':host([data-account-theme="cupid"]){--al-bg:rgba(53,33,45,0.72);--al-bg-hover:rgba(76,40,60,0.88);--al-border:rgba(245,196,210,0.48);--al-border-hover:rgba(255,223,235,0.82);--al-text:#fff7f5;--al-accent:#f0b6c8;--al-avatar-bg:rgba(240,182,200,0.24);--al-avatar-text:#fff5f7;--al-menu-bg:rgba(28,14,24,0.98);--al-btn-fg:#260c18;--al-radius:4px}',
-    ':host([data-account-theme="chatbot"]),:host([data-account-theme="walkwithme"]){--al-bg:rgba(238,245,243,0.96);--al-bg-hover:#e1eeea;--al-border:#bfd6cf;--al-border-hover:#3d7a6d;--al-text:#1f4038;--al-muted:#52736b;--al-accent:#3d7a6d;--al-avatar-bg:#d4eae3;--al-avatar-text:#1b4a40;--al-dot:#238c67;--al-menu-bg:#ffffff;--al-card-bg:#f3f8f6;--al-line:rgba(31,64,56,0.12);--al-input-bg:#f6faf8;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:10px;--al-shadow:0 1px 4px rgba(24,52,45,0.08)}',
-    ':host([data-account-theme="golf"]){--al-bg:rgba(12,36,28,0.92);--al-bg-hover:rgba(18,52,40,0.96);--al-border:rgba(212,175,55,0.48);--al-border-hover:rgba(212,175,55,0.88);--al-text:#f5f0e0;--al-accent:#d4af37;--al-avatar-bg:rgba(212,175,55,0.22);--al-avatar-text:#f6e29c;--al-menu-bg:rgba(9,26,20,0.98);--al-radius:8px}',
+    ':host([data-account-theme="cupid"]){--al-bg:rgba(46,24,38,0.82);--al-bg-hover:rgba(68,34,54,0.94);--al-border:rgba(245,196,210,0.46);--al-border-hover:rgba(255,223,235,0.84);--al-text:#fff7f5;--al-accent:#f0b6c8;--al-avatar-bg:rgba(240,182,200,0.24);--al-avatar-text:#fff5f7;--al-menu-bg:rgba(28,14,24,0.98);--al-btn-fg:#260c18;--al-radius:999px}',
+    ':host([data-account-theme="chatbot"]){--al-bg:rgba(255,252,248,0.95);--al-bg-hover:#efe8dd;--al-border:rgba(139,115,85,0.3);--al-border-hover:#8B7355;--al-text:#3A3530;--al-muted:#8C8078;--al-accent:#8B7355;--al-avatar-bg:#ebe1d3;--al-avatar-text:#6B5B45;--al-dot:#2e7d5b;--al-menu-bg:#fffcf8;--al-card-bg:#f5f0e8;--al-line:rgba(139,115,85,0.16);--al-input-bg:#ffffff;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:999px;--al-shadow:0 2px 8px rgba(139,115,85,0.1)}',
+    ':host([data-account-theme="walkwithme"]){--al-bg:rgba(238,245,243,0.96);--al-bg-hover:#e1eeea;--al-border:#bfd6cf;--al-border-hover:#3d7a6d;--al-text:#1f4038;--al-muted:#52736b;--al-accent:#3d7a6d;--al-avatar-bg:#d4eae3;--al-avatar-text:#1b4a40;--al-dot:#238c67;--al-menu-bg:#ffffff;--al-card-bg:#f3f8f6;--al-line:rgba(31,64,56,0.12);--al-input-bg:#f6faf8;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:10px;--al-shadow:0 1px 4px rgba(24,52,45,0.08)}',
+    ':host([data-account-theme="golf"]){--al-bg:rgba(255,255,255,0.95);--al-bg-hover:#f4f1e8;--al-border:#c2b69b;--al-border-hover:#0e2b1e;--al-text:#0e2b1e;--al-muted:#47574e;--al-accent:#0e2b1e;--al-avatar-bg:rgba(184,147,66,0.22);--al-avatar-text:#0e2b1e;--al-dot:#1f7a4d;--al-menu-bg:#ffffff;--al-card-bg:#faf8f3;--al-line:#e2dcce;--al-input-bg:#faf8f3;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:999px;--al-shadow:0 2px 8px rgba(14,43,30,0.08)}',
     ':host([data-account-theme="itstory"]){--al-bg:rgba(222,204,170,0.52);--al-bg-hover:rgba(139,69,19,0.16);--al-border:rgba(120,90,50,0.42);--al-border-hover:#8b4513;--al-text:#2a1f0e;--al-muted:#6d583e;--al-accent:#8b4513;--al-avatar-bg:rgba(139,69,19,0.14);--al-avatar-text:#5c2e0c;--al-menu-bg:#f8f1e2;--al-card-bg:#efe4cc;--al-line:rgba(42,31,14,0.14);--al-input-bg:#fffaf0;--al-btn-fg:#fffaf0;--al-dot:#2f7d44;--al-danger:#991b1b;--al-danger-bg:rgba(153,27,27,0.08);--al-radius:4px;--al-shadow:none}',
-    ':host([data-account-theme="itstory-dark"]){--al-bg:rgba(17,21,18,0.92);--al-bg-hover:rgba(26,33,28,0.96);--al-border:rgba(181,239,87,0.42);--al-border-hover:rgba(181,239,87,0.82);--al-accent:#b5ef57;--al-avatar-bg:rgba(181,239,87,0.16);--al-avatar-text:#d7f99e;--al-menu-bg:rgba(13,17,15,0.98);--al-btn-fg:#10150d;--al-radius:4px}',
-    ':host([data-account-theme="news"]){--al-bg:rgba(20,23,32,0.92);--al-bg-hover:rgba(28,32,48,0.98);--al-border:rgba(246,133,27,0.45);--al-border-hover:rgba(246,133,27,0.85);--al-accent:#f6851b;--al-avatar-bg:rgba(246,133,27,0.18);--al-avatar-text:#fdb974;--al-menu-bg:rgba(20,23,32,0.98);--al-radius:8px;--al-btn-fg:#1c0f02}',
+    ':host([data-account-theme="itstory-dark"]){--al-bg:rgba(18,21,19,0.94);--al-bg-hover:rgba(25,29,26,0.98);--al-border:rgba(225,235,218,0.16);--al-border-hover:rgba(181,239,87,0.68);--al-text:#f3f5ee;--al-muted:#8e958c;--al-accent:#b5ef57;--al-avatar-bg:rgba(181,239,87,0.16);--al-avatar-text:#dcff9e;--al-menu-bg:#121513;--al-card-bg:#191d1a;--al-line:rgba(225,235,218,0.11);--al-btn-fg:#0b0d0c;--al-radius:999px}',
+    ':host([data-account-theme="news"]){--al-bg:rgba(19,21,26,0.92);--al-bg-hover:rgba(28,31,38,0.98);--al-border:rgba(255,255,255,0.14);--al-border-hover:rgba(255,107,43,0.75);--al-text:#f1f3f5;--al-muted:#9aa1ae;--al-accent:#ff6b2b;--al-avatar-bg:rgba(255,107,43,0.18);--al-avatar-text:#ff9c70;--al-menu-bg:#121418;--al-card-bg:rgba(255,255,255,0.04);--al-radius:8px;--al-btn-fg:#ffffff}',
     ':host([data-account-theme="webtoon"]){--al-bg:rgba(12,12,12,0.94);--al-bg-hover:rgba(26,26,26,0.98);--al-border:rgba(232,230,225,0.28);--al-border-hover:rgba(232,230,225,0.68);--al-text:#e8e6e1;--al-accent:#e8e6e1;--al-avatar-bg:rgba(232,230,225,0.12);--al-avatar-text:#e8e6e1;--al-menu-bg:rgba(14,14,14,0.98);--al-radius:6px;--al-menu-radius:12px;--al-btn-fg:#090909}',
-    ':host([data-account-theme="game"]){--al-bg:rgba(17,13,38,0.9);--al-bg-hover:rgba(28,22,58,0.96);--al-border:rgba(167,139,250,0.48);--al-border-hover:rgba(167,139,250,0.88);--al-accent:#a78bfa;--al-avatar-bg:rgba(167,139,250,0.2);--al-avatar-text:#ddd6fe;--al-menu-bg:rgba(14,11,31,0.98);--al-btn-fg:#120d26}',
+    ':host([data-account-theme="game"]){--al-bg:rgba(25,19,14,0.9);--al-bg-hover:rgba(42,31,21,0.96);--al-border:rgba(212,166,87,0.34);--al-border-hover:rgba(226,189,118,0.72);--al-text:#f3ead8;--al-muted:#9e9079;--al-accent:#d4a657;--al-avatar-bg:rgba(212,166,87,0.2);--al-avatar-text:#f1d79c;--al-menu-bg:rgba(24,19,14,0.98);--al-card-bg:rgba(255,248,230,0.04);--al-btn-fg:#16100a;--al-radius:999px}',
     ':host([data-account-theme="game-cat-tower"]){--al-bg:#fff8eb;--al-bg-hover:#ffefd6;--al-border:#be9d77;--al-border-hover:#9e7348;--al-text:#513b32;--al-muted:#7d6253;--al-accent:#d96b52;--al-avatar-bg:rgba(190,157,119,0.26);--al-avatar-text:#513b32;--al-dot:#3b9c5c;--al-menu-bg:#fff9ee;--al-card-bg:#f7ebd6;--al-line:rgba(125,98,83,0.2);--al-input-bg:#ffffff;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:12px;--al-shadow:0 3px 0 #b697772b}',
     ':host([data-account-theme="game-water-sort"]){--al-bg:rgba(255,255,255,0.95);--al-bg-hover:#f5f0ff;--al-border:#d5c8f0;--al-border-hover:#9f86dc;--al-text:#4c3b6b;--al-muted:#796b96;--al-accent:#7c5fd4;--al-avatar-bg:#ebe2fc;--al-avatar-text:#4c3b6b;--al-dot:#22a06b;--al-menu-bg:#ffffff;--al-card-bg:#f7f4fc;--al-line:rgba(124,95,212,0.16);--al-input-bg:#f9f7fe;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:999px;--al-shadow:0 3px 0 #d9cdf0}',
     ':host([data-account-theme="game-jelly-pang"]){--al-bg:rgba(255,253,250,0.96);--al-bg-hover:#fff2f6;--al-border:#e8cfd8;--al-border-hover:#d68ea8;--al-text:#5a4254;--al-muted:#8a6e82;--al-accent:#d46a8c;--al-avatar-bg:#fae3ec;--al-avatar-text:#5a4254;--al-dot:#22a06b;--al-menu-bg:#fffdfa;--al-card-bg:#fdf4f7;--al-line:rgba(212,106,140,0.16);--al-input-bg:#ffffff;--al-btn-fg:#ffffff;--al-danger:#b91c1c;--al-danger-bg:rgba(185,28,28,0.08);--al-radius:999px;--al-shadow:0 3px 0 #e6ccd6}',
@@ -381,7 +401,7 @@
     ':host([data-account-theme="game-lumen"]){--al-bg:rgba(8,20,34,0.92);--al-bg-hover:rgba(14,34,54,0.96);--al-border:rgba(141,233,233,0.45);--al-border-hover:rgba(186,255,239,0.88);--al-text:#d5fff5;--al-accent:#8de9e9;--al-avatar-bg:rgba(141,233,233,0.18);--al-avatar-text:#d5fff5;--al-menu-bg:rgba(7,17,30,0.98);--al-radius:4px;--al-btn-fg:#082227}',
     ':host([data-account-theme="game-blockpang"]){--al-bg:rgba(13,24,46,0.92);--al-bg-hover:rgba(20,38,72,0.96);--al-border:rgba(34,211,238,0.52);--al-border-hover:rgba(103,232,249,0.9);--al-text:#e0f7ff;--al-accent:#22d3ee;--al-avatar-bg:rgba(34,211,238,0.2);--al-avatar-text:#cffafe;--al-menu-bg:rgba(10,19,38,0.98);--al-radius:10px;--al-btn-fg:#081b2e}',
     ':host([data-account-theme="game-slime"]){--al-bg:rgba(15,23,42,0.92);--al-bg-hover:rgba(30,41,59,0.96);--al-border:rgba(148,163,184,0.34);--al-border-hover:rgba(125,211,252,0.72);--al-text:#e2e8f0;--al-accent:#7dd3fc;--al-avatar-bg:rgba(125,211,252,0.2);--al-avatar-text:#e0f2fe;--al-menu-bg:rgba(15,23,42,0.98);--al-radius:10px;--al-btn-fg:#0f172a}',
-    ':host([data-account-theme="karma"]){--al-bg:rgba(24,15,44,0.92);--al-bg-hover:rgba(38,24,68,0.96);--al-border:rgba(218,176,82,0.55);--al-border-hover:rgba(245,223,160,0.88);--al-text:#f5dfa0;--al-accent:#e6be60;--al-avatar-bg:rgba(218,176,82,0.22);--al-avatar-text:#fff1c2;--al-menu-bg:rgba(18,12,34,0.98)}',
+    ':host([data-account-theme="karma"]){--al-bg:rgba(21,19,26,0.92);--al-bg-hover:rgba(36,32,44,0.98);--al-border:rgba(223,190,122,0.38);--al-border-hover:rgba(236,208,148,0.82);--al-text:#f4ede1;--al-muted:#b8ae9e;--al-accent:#dfbe7a;--al-avatar-bg:rgba(223,190,122,0.2);--al-avatar-text:#ecd094;--al-menu-bg:rgba(21,19,26,0.98);--al-card-bg:#1c1922;--al-line:rgba(223,190,122,0.16);--al-btn-fg:#110d08;--al-radius:999px}',
     ':host([data-account-theme="nevergrad"]){--al-bg:rgba(41,35,47,0.78);--al-bg-hover:rgba(62,48,64,0.9);--al-border:rgba(230,207,184,0.44);--al-border-hover:rgba(247,222,190,0.82);--al-text:#fff4e9;--al-accent:#e6cfb8;--al-avatar-bg:rgba(230,207,184,0.2);--al-avatar-text:#fff4e9;--al-menu-bg:rgba(22,18,26,0.98);--al-btn-fg:#1a141d;--al-radius:3px}',
     ':host([data-account-theme="chat"]){--al-bg:rgba(26,29,33,0.92);--al-bg-hover:rgba(39,41,45,0.98);--al-border:rgba(91,95,199,0.48);--al-border-hover:rgba(91,95,199,0.88);--al-accent:#7f84f2;--al-avatar-bg:rgba(91,95,199,0.22);--al-avatar-text:#d3d5ff;--al-menu-bg:rgba(24,27,31,0.98);--al-btn-fg:#ffffff;--al-radius:8px}',
     ':host([data-account-theme="chat-vscode"]){--al-bg:#252526;--al-bg-hover:#2d2d30;--al-border:#3c3c3c;--al-border-hover:#007acc;--al-text:#cccccc;--al-muted:#9d9d9d;--al-accent:#3794ff;--al-avatar-bg:rgba(0,122,204,0.25);--al-avatar-text:#ffffff;--al-menu-bg:#1e1e1e;--al-card-bg:#252526;--al-line:#3c3c3c;--al-input-bg:#1e1e1e;--al-btn-fg:#ffffff;--al-radius:4px;--al-shadow:none}',
@@ -413,6 +433,14 @@
     '.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:var(--al-name-max,116px)}',
     '@media (min-width:640px) and (max-width:1023px){.trigger{min-height:38px}.name{max-width:var(--al-name-max,98px)}}',
     '@media (max-width:639px){.trigger{min-height:34px;max-width:150px;padding:3px 9px 3px 7px;gap:5px;font-size:11.5px}.avatar{width:20px;height:20px;font-size:10.5px}.dot{width:6px;height:6px}.name{max-width:78px}}',
+    '@media (max-width:520px){:host(:not([data-account-show-name="always"])) .trigger[data-member="1"],:host(:not([data-account-show-name="always"])) .trigger[data-pending="1"]{position:relative;width:var(--al-compact-size,36px);height:var(--al-compact-size,36px);min-width:var(--al-compact-size,36px);min-height:var(--al-compact-size,36px);padding:0;border-radius:50%;overflow:visible}:host(:not([data-account-show-name="always"])) .trigger[data-member="1"] .avatar,:host(:not([data-account-show-name="always"])) .trigger[data-pending="1"] .avatar{width:calc(var(--al-compact-size,36px) - 8px);height:calc(var(--al-compact-size,36px) - 8px);border:0;font-size:12px}:host(:not([data-account-show-name="always"])) .trigger[data-member="1"] .dot,:host(:not([data-account-show-name="always"])) .trigger[data-pending="1"] .dot{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border:2px solid var(--al-menu-bg);box-shadow:0 0 0 1px var(--al-border)}:host(:not([data-account-show-name="always"])) .trigger[data-member="1"] .name,:host(:not([data-account-show-name="always"])) .trigger[data-pending="1"] .name{display:none}.trigger:not([data-member="1"]):not([data-pending="1"]){min-height:34px;padding:3px 9px 3px 7px;gap:4px;font-size:11px}}',
+    ':host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-member="1"],:host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-pending="1"]{position:relative;width:var(--al-compact-size,36px);height:var(--al-compact-size,36px);min-width:var(--al-compact-size,36px);min-height:var(--al-compact-size,36px);padding:0;border-radius:50%;overflow:visible}',
+    ':host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-member="1"] .avatar,:host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-pending="1"] .avatar{width:calc(var(--al-compact-size,36px) - 8px);height:calc(var(--al-compact-size,36px) - 8px);border:0;font-size:12px}',
+    ':host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-member="1"] .dot,:host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-pending="1"] .dot{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border:2px solid var(--al-menu-bg);box-shadow:0 0 0 1px var(--al-border)}',
+    ':host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-member="1"] .name,:host([data-account-density="compact"]:not([data-account-show-name="always"])) .trigger[data-pending="1"] .name{display:none}',
+    ':host([data-account-density="compact"]) .trigger:not([data-member="1"]):not([data-pending="1"]){min-height:34px;padding:3px 9px 3px 7px;gap:4px;font-size:11px}',
+    ':host([data-account-density="icon"]) .trigger{width:34px;height:34px;min-width:34px;min-height:34px;padding:0}',
+    ':host([data-account-density="icon"]) .name{display:none}',
     '@media (max-width:380px){.trigger{max-width:130px;padding:3px 8px 3px 6px}.name{max-width:64px}}',
     '@media (max-height:479px){.trigger{min-height:32px;font-size:11.5px}.name{max-width:92px}}'
   ].join('');
@@ -469,7 +497,7 @@
     '.menu{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;max-width:540px!important;margin:0 auto;border-radius:18px 18px 0 0;border-bottom:0;max-height:calc(100dvh - 16px);padding:10px 16px max(16px,env(safe-area-inset-bottom))}',
     '.sheet-grab{display:block}',
     '}',
-    '@media (max-height:479px){.menu{padding:8px 14px max(10px,env(safe-area-inset-bottom));gap:4px}.profile-card,.summary-card{padding:8px;margin-bottom:6px}}'
+    '@media (max-height:479px){.menu{padding:8px 14px max(10px,env(safe-area-inset-bottom));gap:4px;overflow-y:auto}.profile-card,.summary-card{padding:8px;margin-bottom:6px}.menu-btn,.menu-link{min-height:36px;padding:6px 10px}.menu-footer a{min-height:36px}}'
   ].join('');
 
   function createEl(tag, cls, text) {
@@ -696,13 +724,29 @@
     var credValText = t('loading');
     if (billingState && billingState.credits) {
       if (billingState.credits.available) {
-        credValText = billingState.credits.exists ? formatMoney(billingState.credits.balance) : t('creditsEmpty');
+        credValText = billingState.credits.exists ? formatCredits(billingState.credits.balance) : t('creditsEmpty');
       } else {
         credValText = t('creditsFail');
       }
     }
     credRow.appendChild(createEl('strong', 'summary-value', credValText));
     summaryCard.appendChild(credRow);
+
+    if (billingState && Array.isArray(billingState.subscriptions)) {
+      var activeSub = null;
+      for (var si = 0; si < billingState.subscriptions.length; si++) {
+        if (billingState.subscriptions[si].status === 'active' || billingState.subscriptions[si].status === 'past_due') {
+          activeSub = billingState.subscriptions[si];
+          break;
+        }
+      }
+      if (activeSub) {
+        var subRow = createEl('div', 'summary-row');
+        subRow.appendChild(createEl('span', 'summary-label', t('subLabel')));
+        subRow.appendChild(createEl('span', 'summary-value', accountLang() === 'ko' ? activeSub.titleKo : activeSub.titleEn));
+        summaryCard.appendChild(subRow);
+      }
+    }
 
     var passRow = createEl('div', 'summary-row');
     passRow.appendChild(createEl('span', 'summary-label', t('passesLabel')));
@@ -718,7 +762,7 @@
       var ord = billingState.orders[0];
       var ordRow = createEl('div', 'summary-order');
       ordRow.appendChild(createEl('span', '', t('latestOrder') + ': ' + (accountLang() === 'ko' ? ord.titleKo : ord.titleEn)));
-      ordRow.appendChild(createEl('span', '', formatMoney(ord.amount) + ' \u00b7 ' + ord.status));
+      ordRow.appendChild(createEl('span', '', formatPrice(ord.amount, ord.currency) + ' \u00b7 ' + ord.status));
       summaryCard.appendChild(ordRow);
     }
     menuEl.appendChild(summaryCard);
@@ -731,8 +775,9 @@
       credBtn.addEventListener('click', openCreditsModal);
       actions.appendChild(credBtn);
     }
-    var accountLink = createEl('a', 'menu-link', t('account'));
-    accountLink.href = buildAccountUrl('/account');
+    var billingOpen = Boolean(billingState && (billingState.checkoutAvailable || billingState.billingKeyAvailable || billingState.isTestUser));
+    var accountLink = createEl('a', 'menu-link', t(billingOpen ? 'accountBilling' : 'account'));
+    accountLink.href = buildAccountUrl('/account') + (billingOpen ? '#billing-card' : '');
     accountLink.target = '_top';
     accountLink.setAttribute('data-action', 'manage');
     accountLink.addEventListener('click', function (ev) {
@@ -859,14 +904,26 @@
 
   function isSlotVisible(el) {
     if (!el || !el.isConnected) return false;
-    if (el.offsetParent !== null) return true;
+    var node;
+    for (node = el; node && node.nodeType === 1; node = node.parentElement) {
+      if (node.hidden || (typeof node.hasAttribute === 'function' && node.hasAttribute('inert'))) return false;
+      if (typeof node.getAttribute === 'function' && node.getAttribute('aria-hidden') === 'true') return false;
+      var ncs = getComputedStyle(node);
+      if (ncs.display === 'none' || ncs.visibility === 'hidden') return false;
+      var op = parseFloat(ncs.opacity);
+      if (!isNaN(op) && op < 0.05) return false;
+    }
     var cs = getComputedStyle(el);
-    return cs.position === 'fixed' && cs.display !== 'none' && cs.visibility !== 'hidden';
+    return el.offsetParent !== null || cs.position === 'fixed';
   }
 
   function findVisibleSlot() {
     var slots = document.querySelectorAll('[data-archerlab-account-slot]');
-    for (var i = 0; i < slots.length; i++) {
+    var i;
+    for (i = 0; i < slots.length; i++) {
+      if (slots[i].getAttribute('data-archerlab-account-slot') === 'overlay' && isSlotVisible(slots[i])) return slots[i];
+    }
+    for (i = 0; i < slots.length; i++) {
       if (isSlotVisible(slots[i])) return slots[i];
     }
     return null;
@@ -950,12 +1007,39 @@
         });
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       }
-      if (hasAnySlot && typeof MutationObserver === 'function' && !slotObserver) {
-        slotObserver = new MutationObserver(scheduleSlotCheck);
-        slotObserver.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class', 'hidden'] });
+      if (typeof MutationObserver === 'function' && !slotObserver) {
+        slotObserver = new MutationObserver(function (mutations) {
+          for (var m = 0; m < mutations.length; m++) {
+            var mut = mutations[m];
+            var tgt = mut.target;
+            if (tgt === badgeHost || tgt === portalHost) continue;
+            if (mut.type === 'childList') {
+              var onlySelf = true;
+              var k;
+              for (k = 0; k < mut.addedNodes.length; k++) {
+                if (mut.addedNodes[k] !== badgeHost && mut.addedNodes[k] !== portalHost) { onlySelf = false; break; }
+              }
+              if (onlySelf) {
+                for (k = 0; k < mut.removedNodes.length; k++) {
+                  if (mut.removedNodes[k] !== badgeHost && mut.removedNodes[k] !== portalHost) { onlySelf = false; break; }
+                }
+              }
+              if (onlySelf) continue;
+            }
+            scheduleSlotCheck();
+            return;
+          }
+        });
+        slotObserver.observe(document.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['style', 'class', 'hidden', 'aria-hidden', 'inert', 'data-mobile-view', 'data-screen', 'data-state'] });
       }
       bindEvents();
     }
+    var activeDensity = (slot && slot.getAttribute('data-account-density')) || configuredDensity || '';
+    var activeShowName = (slot && slot.getAttribute('data-account-show-name')) || configuredShowName || '';
+    if (activeDensity) badgeHost.setAttribute('data-account-density', activeDensity);
+    else badgeHost.removeAttribute('data-account-density');
+    if (activeShowName) badgeHost.setAttribute('data-account-show-name', activeShowName);
+    else badgeHost.removeAttribute('data-account-show-name');
     if (slot) {
       badgeHost.setAttribute('data-mode', 'inline');
       badgeHost.removeAttribute('data-position');
