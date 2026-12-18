@@ -85,7 +85,9 @@ body.bg-compat::after {
 
 body.bg-main .container,
 body.bg-saju .container,
+body.bg-saju .mbti-page,
 body.bg-fortune .container,
+body.bg-fortune .year-page,
 body.bg-compat .container {
   position: relative;
   z-index: 1;
@@ -193,7 +195,8 @@ body.bg-compat .home-nav, body.bg-compat .header-bg {
 }
 
 .archerlab-link + .home-nav + .container,
-.archerlab-link + .home-nav + .year-page {
+.archerlab-link + .home-nav + .year-page,
+.archerlab-link + .home-nav + .mbti-page {
   padding-top: 76px;
 }
 
