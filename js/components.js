@@ -184,6 +184,7 @@ function showYajasiHint() {
 const STORAGE_KEY = 'karma_input';
 
 function saveInputs() {
+  if (window._karmaRestoringShare) return;
   const data = {};
   const y = document.getElementById('birthYear');
   const m = document.getElementById('birthMonth');
@@ -494,7 +495,7 @@ function setCalendarType(btn, type) {
   // 라벨 업데이트
   const card = btn.closest('.card');
   if (card) {
-    const label = card.querySelector('label[data-ko]');
+    const label = card.querySelector('[data-birth-label]') || card.querySelector(':scope > label');
     if (label) {
       label.setAttribute('data-ko', type === 'lunar' ? '생년월일 (음력)' : '생년월일 (양력)');
       label.setAttribute('data-en', type === 'lunar' ? 'Date of Birth (Lunar)' : 'Date of Birth (Solar)');
@@ -637,12 +638,13 @@ function formatSentences(el) {
 // AI 결과 텍스트에 마침표 줄바꿈 자동 적용
 function applyLineBreaks() {
   document.querySelectorAll('#result p, #fortuneResult p, [id^="fortune"] p, [id^="ai"] p, #daeunAccordionContent p').forEach(p => {
-    if (p.dataset.formatted) return;
+    if (p.children && p.children.length > 0) return;
     const text = p.textContent;
-    if (text && text.length > 30) {
-      p.innerHTML = escapeKarmaHtml(text).replace(/다\.\s*/g, '다.<br>').replace(/요\.\s*/g, '요.<br>').replace(/니다\.<br>/g, '니다.<br><br>');
-      p.dataset.formatted = '1';
-    }
+    if (!text || text.length <= 30) return;
+    if (p.dataset.formattedText === text) return;
+    p.innerHTML = escapeKarmaHtml(text).replace(/다\.\s*/g, '다.<br>').replace(/요\.\s*/g, '요.<br>').replace(/니다\.<br>/g, '니다.<br><br>');
+    p.dataset.formatted = '1';
+    p.dataset.formattedText = text;
   });
 }
 
@@ -764,29 +766,37 @@ function augmentShareInput(base) { var __oc14, __oc15, __oc16;
 function restoreShareInput(input) {
   if (!input) return;
   try {
-    const cal = input.calendar_type;
-    if (cal === 'lunar') {
-      const lunarBtn = document.querySelector('.cal-btn[data-cal="lunar"]');
-      if (lunarBtn && typeof setCalendarType === 'function') setCalendarType(lunarBtn, 'lunar');
-    }
-    const y = input._y || (input.birth_date ? String(parseInt(input.birth_date.split('-')[0], 10)) : null);
-    if (y && typeof setComboValue === 'function') setComboValue('birthYear', y);
-    if (typeof updateMonths === 'function') updateMonths();
-    const m = input._m || (input.birth_date ? String(parseInt(input.birth_date.split('-')[1], 10)) : null);
-    if (m && typeof setComboValue === 'function') setComboValue('birthMonth', m);
-    if (typeof updateDays === 'function') updateDays();
-    const d = input._d || (input.birth_date ? String(parseInt(input.birth_date.split('-')[2], 10)) : null);
-    if (d && typeof setComboValue === 'function') setComboValue('birthDay', d);
-    if (input.birth_time && typeof setComboValue === 'function') setComboValue('birthTime', input.birth_time);
-    if (input.gender && typeof setComboValue === 'function') setComboValue('gender', input.gender);
-    const yt = document.getElementById('yajasiToggle');
-    if (yt) {
-      yt.checked = !!input.yajasi;
-      yt.dispatchEvent(new Event('change'));
-    }
-    if (input.birth_location) {
-      const bl = document.getElementById('birthLocation');
-      if (bl) bl.value = input.birth_location;
+    const prevRestoring = window._karmaRestoringShare;
+    window._karmaRestoringShare = true;
+    try {
+      const cal = input.calendar_type === 'lunar' ? 'lunar' : 'solar';
+      const calBtn = document.querySelector(`.cal-btn[data-cal="${cal}"]`);
+      if (calBtn && typeof setCalendarType === 'function') setCalendarType(calBtn, cal);
+      const y = input._y || (input.birth_date ? String(parseInt(input.birth_date.split('-')[0], 10)) : null);
+      if (y && typeof setComboValue === 'function') setComboValue('birthYear', y);
+      if (typeof updateMonths === 'function') updateMonths();
+      const m = input._m || (input.birth_date ? String(parseInt(input.birth_date.split('-')[1], 10)) : null);
+      if (m && typeof setComboValue === 'function') setComboValue('birthMonth', m);
+      if (typeof updateDays === 'function') updateDays();
+      const d = input._d || (input.birth_date ? String(parseInt(input.birth_date.split('-')[2], 10)) : null);
+      if (d && typeof setComboValue === 'function') setComboValue('birthDay', d);
+      if (input.birth_time && typeof setComboValue === 'function') setComboValue('birthTime', input.birth_time);
+      if (input.gender && typeof setComboValue === 'function') setComboValue('gender', input.gender);
+      if (typeof updateYajasiState === 'function') updateYajasiState('birthTime', 'yajasiWrap');
+      const yt = document.getElementById('yajasiToggle');
+      if (yt) {
+        yt.checked = !!input.yajasi;
+      }
+      if (input.birth_location) {
+        if (typeof setComboValue === 'function') {
+          setComboValue('birthLocation', input.birth_location);
+        } else {
+          const bl = document.getElementById('birthLocation');
+          if (bl) bl.value = input.birth_location;
+        }
+      }
+    } finally {
+      window._karmaRestoringShare = prevRestoring;
     }
   } catch (_) {}
 }

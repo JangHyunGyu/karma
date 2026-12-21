@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=13">
+<link rel="stylesheet" href="/style.css?v=15">
 <style>
   .fortune-grid { display: grid; gap: 14px; }
   .fortune-2col { display: grid; gap: 14px; grid-template-columns: 1fr; }
@@ -102,7 +102,7 @@
   ]
 }
 </script>
-<script src="assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
+<script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
     <meta property="og:image:secure_url" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">
@@ -122,9 +122,9 @@
   <p class="subtitle" data-ko="생년월일로 오늘의 운세를 상세히 분석합니다" data-en="Get a detailed daily fortune analysis by date of birth">생년월일로 오늘의 운세를 상세히 분석합니다</p>
 
   <div class="card" style="max-width:480px;margin:0 auto 20px">
-    <label data-ko="생년월일 (양력)" data-en="Date of Birth (Solar)">생년월일 (양력)</label>
+    <label data-birth-label data-ko="생년월일 (양력)" data-en="Date of Birth (Solar)">생년월일 (양력)</label>
     <div class="date-selects" id="dateSelects"></div>
-    <div class="row" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="row row-3">
       <div>
         <label data-ko="성별" data-en="Gender">성별</label>
         <select id="gender" onchange="saveInputs()">
@@ -293,8 +293,10 @@ async function doDaily() { var __oc0, __oc1;
   result.style.display = 'none';
 
   try {
+    const _bd = getBirthDate();
+    if (!_bd) return;
     const dailyInput = {
-      birth_date: getBirthDate(),
+      birth_date: _bd,
       birth_time: document.getElementById('birthTime').value,
       gender: document.getElementById('gender').value,
       target_date: document.getElementById('targetDate').value,
@@ -368,6 +370,7 @@ function _restoreDailyInput(input) {
         const hasOpt = Array.from(el.options).some(o => o.value === input.target_date);
         if (!hasOpt) { const opt = document.createElement('option'); opt.value = input.target_date; opt.textContent = input.target_date; el.appendChild(opt); }
         el.value = input.target_date;
+        if (typeof syncComboFromSelect === 'function') syncComboFromSelect(el);
       }
     }
   } catch (_) {}
@@ -388,7 +391,7 @@ KarmaShare.init({
 </script>
 <script>
 (function() {
-  const saved = localStorage.getItem('karma_lang');
+  const saved = (typeof safeLocalStorageGet === 'function' ? safeLocalStorageGet('karma_lang') : null);
   if (saved && saved !== 'ko') { changeLang(saved); return; }
 })();
 </script>

@@ -33,7 +33,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=13">
+<link rel="stylesheet" href="/style.css?v=15">
 <style>
   .cat-grid { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }
   .cat-item { cursor: pointer; }
@@ -51,7 +51,7 @@
   .cat-score-c { color: #ffb74d; }
   .cat-score-d { color: #ef5350; }
 </style>
-<script src="assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
+<script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
 </head>
 <body>
 <div class="container">
@@ -118,7 +118,7 @@
 <script>
 const params = new URLSearchParams(location.search);
 const idA = params.get('a'), idB = params.get('b');
-if (!idA || !idB) location.href = '/discover.html';
+if (!idA || !idB) location.href = '/discover.html'; return;
 
 const OHANG_EMOJI = {'목':'🌿','화':'🔥','토':'🏔','금':'⚔','수':'🌊'};
 

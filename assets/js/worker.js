@@ -87,7 +87,7 @@ async function logPerfStats(env, ctx, row) {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Karma-Admin-Token',
 };
 
 const KARMA_ANALYSIS_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -826,8 +826,8 @@ function getSajuYearExact(year, month, day, hour, minute) {
 function getSajuMonth(year, month, day, hour, minute) { return getSajuMonthExact(year, month, day, hour, minute); }
 function getSajuYear(year, month, day, hour, minute) { return getSajuYearExact(year, month, day, hour, minute); }
 
-function yearCheongan(year) { return CHEONGAN[(year - 4) % 10]; }
-function yearJiji(year) { return JIJI[(year - 4) % 12]; }
+function yearCheongan(year) { return CHEONGAN[(((year - 4) % 10) + 10) % 10]; }
+function yearJiji(year) { return JIJI[(((year - 4) % 12) + 12) % 12]; }
 
 // Month 천간: based on year's heavenly stem and saju month (1-12)
 // Formula: ((yearGanIndex % 5) * 2 + 2 + (sajuMonth - 1)) % 10
@@ -923,13 +923,14 @@ function convertToKST(hour, minute, year, month, day, locationKey) {
   while (total >= 1440) { total -= 1440; dayAdj++; }
   while (total < 0)     { total += 1440; dayAdj--; }
 
-  const d = new Date(year, month - 1, day + dayAdj);
+  const d = new Date(Date.UTC(2000, month - 1, day + dayAdj));
+  d.setUTCFullYear(year, month - 1, day + dayAdj);
   return {
     kstHour: Math.floor(total / 60),
     kstMinute: total % 60,
-    kstYear: d.getFullYear(),
-    kstMonth: d.getMonth() + 1,
-    kstDay: d.getDate(),
+    kstYear: d.getUTCFullYear(),
+    kstMonth: d.getUTCMonth() + 1,
+    kstDay: d.getUTCDate(),
   };
 }
 
@@ -1051,12 +1052,13 @@ function calculateSaju(birthDate, birthTime, gender, yajasi, location) {
   // UI가 태양시 기준(+30분 보정된) 시간대를 표시하므로 추가 -30분 보정 불필요
   // 서머타임(1948~1988) 기간만 -60분 보정 적용 (한국 출생만)
   let solarHour = rawHour;
+  let dayAdjDST = 0;
   const isKorea = !location || location === 'utc+9' || location === 'kr';
   if (isKorea && rawHour !== null && isDST(year, month, day)) {
     let m = (rawMinute || 0) - 60;
     let h = rawHour;
     while (m < 0) { m += 60; h--; }
-    if (h < 0) h += 24;
+    while (h < 0) { h += 24; dayAdjDST--; }
     solarHour = h;
   }
 
@@ -1081,10 +1083,10 @@ function calculateSaju(birthDate, birthTime, gender, yajasi, location) {
   // 야자시 적용 시 → 시주는 자시 그대로, 일주만 다음날 기준
   // 자시 select value = "00:00" (hour=0), 실제 23:30~00:00 구간은
   // UI에서 자시를 선택한 경우에 해당 (사용자가 야자시 체크 + 자시 선택)
-  let dayForPillar = day;
-  if (yajasi && solarHour !== null && solarHour === 0) {
+  let dayForPillar = day + dayAdjDST;
+  if (yajasi && rawHour !== null && rawHour === 0) {
     // 야자시 적용: 자시 선택 시 일주를 다음날로
-    dayForPillar = day + 1;
+    dayForPillar = day + dayAdjDST + 1;
   }
   const { gan: dGan, ji: dJi } = dayPillar(year, month, dayForPillar);
 
@@ -1112,7 +1114,8 @@ function calculateSaju(birthDate, birthTime, gender, yajasi, location) {
   if (gender) {
     const mGanIdx = CHEONGAN.indexOf(mGan);
     const mJiIdx = JIJI.indexOf(mJi);
-    daeun = calculateDaeun(birthDate, gender, mGanIdx, mJiIdx, rawHour, rawMinute);
+    const kstBirthDate = `${String(kst.kstYear).padStart(4, '0')}-${String(kst.kstMonth).padStart(2, '0')}-${String(kst.kstDay).padStart(2, '0')}`;
+    daeun = calculateDaeun(kstBirthDate, gender, mGanIdx, mJiIdx, kst.kstHour, kst.kstMinute);
   }
 
   return {
@@ -3101,7 +3104,10 @@ async function writeKarmaConsistencyCache(env, analysisType, cacheKey, result, m
         schema_version = excluded.schema_version,
         options_key = excluded.options_key,
         perceptual_hash = excluded.perceptual_hash,
-        result_json = excluded.result_json,
+        result_json = CASE
+          WHEN karma_analyses.status = 'success' AND excluded.status != 'success' THEN karma_analyses.result_json
+          ELSE excluded.result_json
+        END,
         expires_at = excluded.expires_at,
         created_at = datetime('now', '+9 hours')
     `);
@@ -3282,6 +3288,7 @@ async function ensureKarmaAnalysesTable(db) {
     ON karma_analyses(r2_key)
     WHERE r2_key != ''
   `).run();
+  await ensureKarmaImageAnalysesTable(db);
   await db.prepare(`
     INSERT OR IGNORE INTO karma_analyses (
       request_id, analysis_type, status, http_status, input_json,
@@ -3354,7 +3361,10 @@ async function recordKarmaAnalysis(env, {
           WHEN excluded.input_json != '{}' THEN excluded.input_json
           ELSE karma_analyses.input_json
         END,
-        result_json = excluded.result_json,
+        result_json = CASE
+          WHEN karma_analyses.status = 'success' AND excluded.status != 'success' THEN karma_analyses.result_json
+          ELSE excluded.result_json
+        END,
         error_message = excluded.error_message,
         ai_service = excluded.ai_service,
         r2_key = CASE
@@ -3524,7 +3534,10 @@ async function recordKarmaImageAnalysis(env, {
           analysis_type = excluded.analysis_type,
           status = excluded.status,
           input_json = excluded.input_json,
-          result_json = excluded.result_json,
+          result_json = CASE
+          WHEN karma_analyses.status = 'success' AND excluded.status != 'success' THEN karma_analyses.result_json
+          ELSE excluded.result_json
+        END,
           error_message = excluded.error_message,
           ai_service = excluded.ai_service,
           updated_at = datetime('now', '+9 hours')
@@ -5253,7 +5266,7 @@ async function handleCompatQuick(request, env) {
   const grade = getGrade(score);
   const relations = getOhangRelations(sajuA.ilganOhang, sajuB.ilganOhang);
 
-  if (!env?.AI?.complete) return json({ error: incompleteAiResponseMessage(responseLang) }, 503);
+  if (!env?.AI?.complete) return json({ error: getKarmaTextAnalysisMessage(responseLang, 'aiUnavailable') }, 503);
   const categoryScores = calculateCompatCategoryScores(sajuA, sajuB, birthDateA, birthDateB);
   const normalizeCompatPersonKey = (person, normDate, normTime) => ({
     birthDate: normDate,
@@ -5303,7 +5316,7 @@ async function handleFortune(request, env) {
   const normalizedBirthDate = normalizeKarmaBirthDateKey(birth_date);
   const normalizedBirthTime = normalizeKarmaBirthTimeKey(birth_time);
   const saju = calculateSaju(normalizedBirthDate, normalizedBirthTime, gender || '', !!yajasi, birth_location || '');
-  const year = reqYear || Number(karmaTodayKst().slice(0, 4));
+  const year = reqYear != null && reqYear !== '' ? Number(reqYear) : Number(karmaTodayKst().slice(0, 4));
 
   if (!env?.AI?.complete) return json({ error: getKarmaTextAnalysisMessage(responseLang, 'aiUnavailable') }, 503);
 
@@ -5666,7 +5679,22 @@ function isIgnorableClientErrorLog(message, source, stack, page) {
 }
 
 async function handlePostErrorLog(request, env) {
-  const { message, source, line, col, stack, page, userAgent } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'invalid json' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return json({ error: 'invalid payload' }, 400);
+  }
+  const message = String(body.message || '');
+  const source = String(body.source || '');
+  const line = body.line ?? '';
+  const col = body.col ?? '';
+  const stack = String(body.stack || '');
+  const page = String(body.page || '');
+  const userAgent = String(body.userAgent || '');
 
   if (isIgnorableClientErrorLog(message, source, stack, page)) {
     return json({ ok: true, ignored: true });
@@ -5677,10 +5705,10 @@ async function handlePostErrorLog(request, env) {
       `INSERT INTO error_logs (app_id, message, stack, url, user_agent)
        VALUES ('karma', ?, ?, ?, ?)`
     ).bind(
-      (message || '').slice(0, 500),
+      message.slice(0, 500),
       (stack || `${source}:${line}:${col}`).slice(0, 1000),
-      (page || '').slice(0, 200),
-      (userAgent || '').slice(0, 300)
+      page.slice(0, 200),
+      userAgent.slice(0, 300)
     ).run();
   } catch {}
 
@@ -5704,12 +5732,14 @@ async function handleGetErrorLog(env) {
 // ============================================================
 
 async function handleR2List(url, env) {
-  if (!env.R2_BUCKET) return json({ error: 'R2 not configured' }, 500);
+  const bucket = env.KARMA_IMAGE_BUCKET;
+  if (!bucket) return json({ error: 'R2 not configured' }, 500);
   const prefix = url.searchParams.get('prefix') || 'karma/';
   const cursor = url.searchParams.get('cursor') || undefined;
-  const limit = Math.min(parseInt(url.searchParams.get('limit') || '50'), 100);
+  const parsedLimit = Number.parseInt(url.searchParams.get('limit') || '50', 10);
+  const limit = Math.max(1, Math.min(Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 50, 100));
 
-  const listed = await env.R2_BUCKET.list({ prefix, limit, cursor });
+  const listed = await bucket.list({ prefix, limit, cursor });
   const items = listed.objects.map(obj => ({
     key: obj.key,
     size: obj.size,
@@ -5725,11 +5755,12 @@ async function handleR2List(url, env) {
 }
 
 async function handleR2Get(url, env) {
-  if (!env.R2_BUCKET) return json({ error: 'R2 not configured' }, 500);
+  const bucket = env.KARMA_IMAGE_BUCKET;
+  if (!bucket) return json({ error: 'R2 not configured' }, 500);
   const key = url.searchParams.get('key');
   if (!key) return json({ error: 'key required' }, 400);
 
-  const obj = await env.R2_BUCKET.get(key);
+  const obj = await bucket.get(key);
   if (!obj) return json({ error: 'not found' }, 404);
 
   return new Response(obj.body, {
@@ -5742,11 +5773,18 @@ async function handleR2Get(url, env) {
 }
 
 async function handleR2Delete(request, env) {
-  if (!env.R2_BUCKET) return json({ error: 'R2 not configured' }, 500);
-  const { key } = await request.json();
+  const bucket = env.KARMA_IMAGE_BUCKET;
+  if (!bucket) return json({ error: 'R2 not configured' }, 500);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'invalid json' }, 400);
+  }
+  const key = body && typeof body === 'object' ? body.key : '';
   if (!key) return json({ error: 'key required' }, 400);
 
-  await env.R2_BUCKET.delete(key);
+  await bucket.delete(String(key));
   if (env?.DB) {
     try {
       await ensureKarmaImageAnalysesTable(env.DB);

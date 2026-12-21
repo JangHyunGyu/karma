@@ -11,6 +11,7 @@ const excluded = [
   /^scripts(\/|$)/, /^tests(\/|$)/, /^docs(\/|$)/,
   /^assets\/js\/worker\.js$/,
   /^wrangler\.toml$/, /^package(?:-lock)?\.json$/, /^validate-[^/]+\.js$/,
+  /^\.gitignore$/, /^CNAME$/,
   /\.md$/i, /^tmp-server-.*\.log$/, /^npm-debug\.log/
 ];
 

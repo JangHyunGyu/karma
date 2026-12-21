@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=13">
+<link rel="stylesheet" href="/style.css?v=15">
 <script src="/js/browser-check.js?v=1.1.0"></script>
 <style>
   .compat-cols { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -115,7 +115,7 @@
   ]
 }
 </script>
-<script src="assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
+<script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
     <meta property="og:image:secure_url" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">
@@ -384,6 +384,7 @@ function getDateFor(prefix) { var __oc4, __oc5, __oc6;
 // localStorage save/restore
 const COMPAT_KEY = 'karma_compat_input';
 function saveCompatInputs() {
+  if (window._karmaRestoringShare) return;
   const data = {};
   ['aYear','aMonth','aDay','genderA','timeA','birthLocationA','bYear','bMonth','bDay','genderB','timeB','birthLocationB'].forEach(id => {
     const el = document.getElementById(id);
@@ -391,7 +392,9 @@ function saveCompatInputs() {
   });
   data.calendarA = _compatCalType.a;
   data.calendarB = _compatCalType.b;
-  localStorage.setItem(COMPAT_KEY, JSON.stringify(data));
+  const _ya = document.getElementById('yajasiA'); if (_ya) data.yajasiA = !!_ya.checked;
+  const _yb = document.getElementById('yajasiB'); if (_yb) data.yajasiB = !!_yb.checked;
+  if (typeof safeLocalStorageSet === 'function') safeLocalStorageSet(COMPAT_KEY, JSON.stringify(data));
 }
 function restoreCompatCalendar(prefix, type) {
   if (type !== 'lunar' && type !== 'solar') return;
@@ -401,7 +404,7 @@ function restoreCompatCalendar(prefix, type) {
 }
 function restoreCompatInputs() {
   try {
-    const data = JSON.parse(localStorage.getItem(COMPAT_KEY) || '{}');
+    const data = JSON.parse((typeof safeLocalStorageGet === 'function' ? safeLocalStorageGet(COMPAT_KEY) : null) || '{}');
     if (!data.aYear) return false;
     if (data.aYear) setComboValue('aYear', data.aYear);
     if (data.bYear) setComboValue('bYear', data.bYear);
@@ -423,7 +426,7 @@ function restoreCompatInputs() {
 }
 
 const _isSharedLink = new URLSearchParams(window.location.search).has('id');
-const saved = _isSharedLink ? {} : JSON.parse(localStorage.getItem(COMPAT_KEY) || '{}');
+let saved = {}; try { saved = _isSharedLink ? {} : JSON.parse((typeof safeLocalStorageGet === 'function' ? safeLocalStorageGet(COMPAT_KEY) : null) || '{}'); } catch (_) { saved = {}; }
 const _now = new Date();
 createDateSelectsFor('dateSelectsA', 'a', +saved.aYear || _now.getFullYear(), +saved.aMonth || (_now.getMonth()+1), +saved.aDay || _now.getDate());
 createDateSelectsFor('dateSelectsB', 'b', +saved.bYear || _now.getFullYear(), +saved.bMonth || (_now.getMonth()+1), +saved.bDay || _now.getDate());
@@ -443,9 +446,13 @@ async function doCompat() { var __oc7, __oc8, __oc9, __oc10;
   result.style.display = 'none';
 
   try {
+    const _bdA = getDateFor('a');
+    if (!_bdA) return;
+    const _bdB = getDateFor('b');
+    if (!_bdB) return;
     const compatInput = {
-      personA: { birth_date: getDateFor('a'), birth_time: document.getElementById('timeA').value, gender: document.getElementById('genderA').value, yajasi: (((__oc7 = document.getElementById('yajasiA')) === null || __oc7 === void 0 ? void 0 : __oc7.checked)) || false, birth_location: (((__oc8 = document.getElementById('birthLocationA')) === null || __oc8 === void 0 ? void 0 : __oc8.value)) || 'kr' },
-      personB: { birth_date: getDateFor('b'), birth_time: document.getElementById('timeB').value, gender: document.getElementById('genderB').value, yajasi: (((__oc9 = document.getElementById('yajasiB')) === null || __oc9 === void 0 ? void 0 : __oc9.checked)) || false, birth_location: (((__oc10 = document.getElementById('birthLocationB')) === null || __oc10 === void 0 ? void 0 : __oc10.value)) || 'kr' },
+      personA: { birth_date: _bdA, birth_time: document.getElementById('timeA').value, gender: document.getElementById('genderA').value, yajasi: (((__oc7 = document.getElementById('yajasiA')) === null || __oc7 === void 0 ? void 0 : __oc7.checked)) || false, birth_location: (((__oc8 = document.getElementById('birthLocationA')) === null || __oc8 === void 0 ? void 0 : __oc8.value)) || 'kr' },
+      personB: { birth_date: _bdB, birth_time: document.getElementById('timeB').value, gender: document.getElementById('genderB').value, yajasi: (((__oc9 = document.getElementById('yajasiB')) === null || __oc9 === void 0 ? void 0 : __oc9.checked)) || false, birth_location: (((__oc10 = document.getElementById('birthLocationB')) === null || __oc10 === void 0 ? void 0 : __oc10.value)) || 'kr' },
       lang: 'en',
     };
     const resp = await fetch(API_BASE + '/api/compat-quick', {
@@ -537,6 +544,8 @@ function handleShareKakao() {
 
 function _restoreCompatInput(input) {
   if (!input) return;
+  const _prevRestoring = window._karmaRestoringShare;
+  window._karmaRestoringShare = true;
   try {
     const a = input.personA || {};
     const b = input.personB || {};
@@ -552,7 +561,8 @@ function _restoreCompatInput(input) {
     if (a.gender) setComboValue('genderA', a.gender);
     if (a.birth_location) setComboValue('birthLocationA', a.birth_location);
     const ya = document.getElementById('yajasiA');
-    if (ya) { ya.checked = !!a.yajasi; ya.dispatchEvent(new Event('change')); }
+    if (typeof updateYajasiState === 'function') updateYajasiState('timeA', 'yajasiWrapA');
+    if (ya) { ya.checked = !!a.yajasi; }
 
     if (b.birth_date) {
       const [y, m, d] = b.birth_date.split('-');
@@ -566,7 +576,8 @@ function _restoreCompatInput(input) {
     if (b.gender) setComboValue('genderB', b.gender);
     if (b.birth_location) setComboValue('birthLocationB', b.birth_location);
     const yb = document.getElementById('yajasiB');
-    if (yb) { yb.checked = !!b.yajasi; yb.dispatchEvent(new Event('change')); }
+    if (typeof updateYajasiState === 'function') updateYajasiState('timeB', 'yajasiWrapB');
+    if (yb) { yb.checked = !!b.yajasi; }
   } catch (_) {}
 }
 

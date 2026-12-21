@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=13">
+<link rel="stylesheet" href="/style.css?v=15">
 <style>
 .upload-area {
   border: 2px dashed rgba(201,160,68,0.25);
@@ -221,7 +221,7 @@ window.KarmaShare = window.KarmaShare || {
   ]
 }
 </script>
-<script src="assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
+<script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
     <meta property="og:image:secure_url" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">
@@ -395,6 +395,7 @@ function updateHandLabels() {
     leftEl.textContent = 'Left (Acquired)';
     rightEl.textContent = 'Right (Innate)';
   }
+  if (typeof syncComboFromSelect === 'function') syncComboFromSelect(document.getElementById('hand'));
 }
 
 uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
@@ -421,6 +422,11 @@ function handleFile(file) {
   });
   const url = URL.createObjectURL(file);
   const img = new Image();
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (seq === imageSelectSeq) { imageData = null; imagePerceptualHash = null; }
+    alert('Could not load this image. Please choose a JPG, PNG, or WebP photo.');
+  };
   img.onload = () => {
     if (seq === imageSelectSeq) imagePerceptualHash = computeCanvasDhash256(img);
     const MAX = 2048;
@@ -551,17 +557,17 @@ function _restorePalmInput(input) {
   if (!input) return;
   try {
     if (input.dominant) {
-      const d = document.getElementById('dominant');
-      if (d) d.value = input.dominant;
+      if (typeof setComboValue === 'function') setComboValue('dominant', input.dominant);
+      else { const d = document.getElementById('dominant'); if (d) d.value = input.dominant; }
       updateHandLabels();
     }
     if (input.hand) {
-      const h = document.getElementById('hand');
-      if (h) h.value = input.hand;
+      if (typeof setComboValue === 'function') setComboValue('hand', input.hand);
+      else { const h = document.getElementById('hand'); if (h) h.value = input.hand; }
     }
     if (input.gender) {
-      const g = document.getElementById('gender');
-      if (g) g.value = input.gender;
+      if (typeof setComboValue === 'function') setComboValue('gender', input.gender);
+      else { const g = document.getElementById('gender'); if (g) g.value = input.gender; }
     }
   } catch (_) {}
 }

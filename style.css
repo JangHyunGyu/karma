@@ -592,6 +592,7 @@ option {
 }
 
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row.row-3 { grid-template-columns: 1fr 1fr 1fr; }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 
 .slider-item {
@@ -965,13 +966,18 @@ option {
 }
 
 #yajasiWrap span[data-ko="이게 뭐예요?"],
-[id^="locationWrap"] span[data-ko="이게 뭐예요?"] {
+[id^="locationWrap"] span[data-ko="이게 뭐예요?"],
+#yajasiWrap > span[onclick],
+[id^="locationWrap"] span[onclick],
+#yajasiWrap .yajasi-info-btn,
+[id^="locationWrap"] .location-info-btn {
   color: var(--ink-secondary) !important;
   border-color: var(--border-strong) !important;
   font-size: 0.78rem !important;
 }
 
-#yajasiWrap span[data-ko="야자시/조자시"] {
+#yajasiWrap span[data-ko="야자시/조자시"],
+#yajasiWrap label span:last-child {
   color: var(--ink-primary) !important;
 }
 
@@ -1008,6 +1014,8 @@ body .tarot-card:hover {
 
 /* ===== SEO Content Block ===== */
 .seo-content {
+  position: relative;
+  z-index: 1;
   max-width: 900px;
   margin: 36px auto 64px;
   padding: 28px;
@@ -1128,6 +1136,7 @@ body .tarot-card:hover {
   .menu-desc { padding: 0 12px 14px; font-size: 0.78rem; }
   .card { padding: 16px; }
   .row { grid-template-columns: 1fr; }
+  .row.row-3 { grid-template-columns: 1fr; }
   .date-selects { gap: 6px; }
   .date-selects .combo-trigger { font-size: 15px; padding: 10px 8px; }
 }
