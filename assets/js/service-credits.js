@@ -5,6 +5,7 @@
   var BASE = 'https://avatar.archerlab.dev';
   var ACCOUNT_API = 'https://account.archerlab.dev';
   var PRICE = 10;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
 
   var COPY = {
     ko: {
@@ -117,6 +118,52 @@
     if (cls) el.className = cls;
     if (text !== undefined && text !== null) el.textContent = String(text);
     return el;
+  }
+  function makeSvg(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    var keys = Object.keys(attrs || {});
+    for (var i = 0; i < keys.length; i++) {
+      el.setAttribute(keys[i], String(attrs[keys[i]]));
+    }
+    return el;
+  }
+  function svgIcon(kind, size) {
+    var px = size || 16;
+    var svg = makeSvg('svg', {
+      viewBox: '0 0 24 24',
+      width: px,
+      height: px,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': kind === 'close' ? '1.8' : '1.6',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+      class: 'karma-credit-svg'
+    });
+    if (kind === 'coin') {
+      svg.appendChild(makeSvg('circle', { cx: 12, cy: 12, r: 9.2 }));
+      svg.appendChild(makeSvg('circle', { cx: 12, cy: 12, r: 6.2, opacity: '0.55', 'stroke-width': '1.1' }));
+      svg.appendChild(makeSvg('path', {
+        d: 'M12 7.4l1.15 3.45L16.6 12l-3.45 1.15L12 16.6l-1.15-3.45L7.4 12l3.45-1.15L12 7.4z',
+        fill: 'currentColor',
+        stroke: 'none'
+      }));
+    } else if (kind === 'close') {
+      svg.appendChild(makeSvg('path', { d: 'M6 6l12 12M18 6L6 18' }));
+    } else if (kind === 'check') {
+      svg.appendChild(makeSvg('circle', { cx: 12, cy: 12, r: 9 }));
+      svg.appendChild(makeSvg('path', { d: 'M8.2 12.4l2.5 2.5 5.1-5.4' }));
+    } else if (kind === 'arrow') {
+      svg.appendChild(makeSvg('path', { d: 'M7 17L17 7M9 7h8v8' }));
+    }
+    return svg;
+  }
+  function makeOrnament() {
+    var divider = makeNode('div', 'karma-credit-ornament');
+    divider.setAttribute('aria-hidden', 'true');
+    divider.appendChild(makeNode('span', 'karma-credit-ornament__dot'));
+    return divider;
   }
   function timeoutSignal(ms) {
     if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
@@ -343,10 +390,12 @@
       });
       document.body.appendChild(el);
     }
-    el.textContent = message;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(svgIcon('coin', 16));
+    el.appendChild(makeNode('span', '', message));
     el.hidden = false;
     clearTimeout(el._timer);
-    el._timer = setTimeout(function () { el.hidden = true; }, 2400);
+    el._timer = setTimeout(function () { el.hidden = true; }, 2600);
   }
 
   function showModalEl(el) {
@@ -387,6 +436,10 @@
     if (document.querySelector('.karma-attendance-notice')) return;
     var trigger = document.activeElement;
     var sheet = makeNode('dialog', 'karma-credit-dialog karma-attendance-notice');
+    var body = makeNode('div', 'karma-attendance-body');
+    var emblem = makeNode('div', 'karma-notice-emblem');
+    emblem.setAttribute('aria-hidden', 'true');
+    emblem.appendChild(svgIcon('coin', 22));
     var title = makeNode('h2', '', t('attendance'));
     title.id = 'karma-attendance-notice-title';
     sheet.setAttribute('aria-labelledby', title.id);
@@ -398,10 +451,14 @@
       if (trigger && trigger.isConnected && trigger !== document.body && typeof trigger.focus === 'function') trigger.focus();
     };
     btn.addEventListener('click', finish);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) finish(); });
     sheet.addEventListener('cancel', function (e) { e.preventDefault(); finish(); });
-    sheet.appendChild(title);
-    sheet.appendChild(makeNode('p', 'karma-credit-copy', t(key)));
-    sheet.appendChild(btn);
+    body.appendChild(emblem);
+    body.appendChild(title);
+    body.appendChild(makeOrnament());
+    body.appendChild(makeNode('p', 'karma-credit-copy', t(key)));
+    body.appendChild(btn);
+    sheet.appendChild(body);
     document.body.appendChild(sheet);
     showModalEl(sheet);
   }
@@ -412,11 +469,28 @@
     var trigger = document.activeElement;
     var sheet = makeNode('dialog', 'karma-credit-dialog karma-attendance-dialog');
     attendanceDialog = sheet;
+    var amountVal = wallet.attendanceAmount != null ? wallet.attendanceAmount : (wallet.kind === 'guest' ? 100 : 200);
+    var amount = money(amountVal);
+
+    var hero = makeNode('div', 'karma-attendance-hero');
+    var heroImg = document.createElement('img');
+    heroImg.className = 'karma-attendance-hero__img';
+    heroImg.src = '/images/ui/karma-credit-attendance.webp';
+    heroImg.alt = '';
+    heroImg.setAttribute('aria-hidden', 'true');
+    heroImg.width = 960;
+    heroImg.height = 420;
+    heroImg.decoding = 'async';
+    var badge = makeNode('div', 'karma-attendance-hero__badge');
+    badge.appendChild(svgIcon('coin', 15));
+    badge.appendChild(makeNode('span', '', '+' + amount));
+    hero.appendChild(heroImg);
+    hero.appendChild(badge);
+
+    var body = makeNode('div', 'karma-attendance-body');
     var title = makeNode('h2', '', t('attendance'));
     title.id = 'karma-attendance-title';
     sheet.setAttribute('aria-labelledby', title.id);
-    var amountVal = wallet.attendanceAmount != null ? wallet.attendanceAmount : (wallet.kind === 'guest' ? 100 : 200);
-    var amount = money(amountVal);
     var confirmBtn = makeNode('button', 'karma-credit-action karma-credit-action--primary', t('confirm'));
     confirmBtn.type = 'button';
     var cancelBtn = makeNode('button', 'karma-credit-action', t('close'));
@@ -428,6 +502,7 @@
       if (trigger && trigger.isConnected && trigger !== document.body && typeof trigger.focus === 'function') trigger.focus();
     };
     cancelBtn.addEventListener('click', finish);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) finish(); });
     sheet.addEventListener('cancel', function (e) { e.preventDefault(); finish(); });
     confirmBtn.addEventListener('click', function () {
       if (epochAtOpen !== epoch) { finish(); return; }
@@ -435,9 +510,9 @@
       confirmBtn.disabled = true;
       authorized('/api/credits/attendance', { method: 'POST', signal: timeoutSignal(10000) }).then(function (res) {
         if (!res.ok) {
-          return res.json().catch(function () { return {}; }).then(function (body) {
+          return res.json().catch(function () { return {}; }).then(function (resBody) {
             var error = new Error('ATTENDANCE_UNAVAILABLE');
-            error.code = body.error;
+            error.code = resBody.error;
             error.status = res.status;
             throw error;
           });
@@ -455,13 +530,18 @@
         if (version === epoch) attendanceNotice(attendanceFailure(error));
       });
     });
-    sheet.appendChild(title);
-    sheet.appendChild(makeNode('p', 'karma-credit-copy', t('attendanceConfirm', { amount: amount })));
-    sheet.appendChild(makeNode('p', 'karma-credit-muted', t('attendanceInfo', { amount: amount })));
+
+    body.appendChild(title);
+    body.appendChild(makeOrnament());
+    body.appendChild(makeNode('p', 'karma-credit-copy', t('attendanceConfirm', { amount: amount })));
+    body.appendChild(makeNode('p', 'karma-credit-muted', t('attendanceInfo', { amount: amount })));
     var btnRow = makeNode('div', 'karma-credit-btn-row');
     btnRow.appendChild(confirmBtn);
     btnRow.appendChild(cancelBtn);
-    sheet.appendChild(btnRow);
+    body.appendChild(btnRow);
+
+    sheet.appendChild(hero);
+    sheet.appendChild(body);
     document.body.appendChild(sheet);
     showModalEl(sheet);
   }
@@ -496,24 +576,31 @@
     while (dialog.firstChild) dialog.removeChild(dialog.firstChild);
 
     var heading = makeNode('div', 'karma-credit-heading');
+    var titleWrap = makeNode('div', 'karma-credit-heading__title-wrap');
+    titleWrap.appendChild(svgIcon('coin', 18));
     var title = makeNode('h2', '', insufficient ? t('insufficient') : t('title'));
     title.id = 'karma-credit-title';
-    var dismiss = makeNode('button', 'karma-credit-close', '\u00d7');
+    titleWrap.appendChild(title);
+    var dismiss = makeNode('button', 'karma-credit-close');
     dismiss.type = 'button';
     dismiss.setAttribute('aria-label', t('close'));
+    dismiss.appendChild(svgIcon('close', 16));
     dismiss.addEventListener('click', close);
-    heading.appendChild(title);
+    heading.appendChild(titleWrap);
     heading.appendChild(dismiss);
     dialog.appendChild(heading);
+
+    var body = makeNode('div', 'karma-credit-body');
+    dialog.appendChild(body);
 
     if (!wallet || unavailable) {
       var msg = makeNode('p', 'karma-credit-warning', t(unavailable ? 'unavailable' : 'loading'));
       if (unavailable) msg.setAttribute('role', 'alert');
-      dialog.appendChild(msg);
+      body.appendChild(msg);
       var retry = makeNode('button', 'karma-credit-action karma-credit-action--primary', t('retry'));
       retry.type = 'button';
       retry.addEventListener('click', function () { void refresh(); });
-      dialog.appendChild(retry);
+      body.appendChild(retry);
       return;
     }
 
@@ -521,51 +608,67 @@
     summary.appendChild(makeNode('span', 'karma-credit-caption', t('balance')));
     summary.appendChild(makeNode('p', 'karma-credit-total', money(wallet.balance)));
     if (Number(wallet.subscriptionBalance) > 0) {
-      summary.appendChild(makeNode('p', 'karma-credit-muted', t('subLabel', { sub: num(wallet.subscriptionBalance), perm: num(wallet.permanentBalance) })));
+      summary.appendChild(makeNode('p', 'karma-credit-sub', t('subLabel', { sub: num(wallet.subscriptionBalance), perm: num(wallet.permanentBalance) })));
     }
-    summary.appendChild(makeNode('p', 'karma-credit-muted', t('available', { n: num(Math.max(0, Math.floor(wallet.balance / PRICE))) })));
-    dialog.appendChild(summary);
+    summary.appendChild(makeNode('span', 'karma-credit-chip', t('available', { n: num(Math.max(0, Math.floor(wallet.balance / PRICE))) })));
+    body.appendChild(summary);
 
     if (insufficient) {
       var warn = makeNode('p', 'karma-credit-warning', t('need'));
       warn.setAttribute('role', 'alert');
-      dialog.appendChild(warn);
+      body.appendChild(warn);
     }
 
     var rules = makeNode('div', 'karma-credit-rules');
     rules.appendChild(makeNode('p', 'karma-credit-copy', t('cost')));
     rules.appendChild(makeNode('p', 'karma-credit-muted', t('shared')));
-    dialog.appendChild(rules);
+    body.appendChild(rules);
 
     var amountVal = wallet.attendanceAmount != null ? wallet.attendanceAmount : (wallet.kind === 'guest' ? 100 : 200);
     var attCard = makeNode('div', 'karma-credit-card');
-    var attBtn = makeNode('button', 'karma-credit-action karma-credit-action--primary', wallet.attendanceClaimed ? t('attended') : t('attendance'));
+    var attHead = makeNode('div', 'karma-credit-card__head');
+    attHead.appendChild(makeNode('p', 'karma-credit-muted', t('attendanceInfo', { amount: money(amountVal) })));
+    var attPill = makeNode('span', wallet.attendanceClaimed ? 'karma-credit-pill karma-credit-pill--done' : 'karma-credit-pill');
+    if (wallet.attendanceClaimed) {
+      attPill.appendChild(svgIcon('check', 13));
+    } else {
+      attPill.textContent = '+' + num(amountVal);
+    }
+    attHead.appendChild(attPill);
+    var attBtn = makeNode('button', wallet.attendanceClaimed ? 'karma-credit-action karma-credit-action--claimed' : 'karma-credit-action karma-credit-action--primary');
     attBtn.type = 'button';
     attBtn.setAttribute('data-attendance', 'true');
+    if (wallet.attendanceClaimed) attBtn.appendChild(svgIcon('check', 15));
+    attBtn.appendChild(makeNode('span', '', wallet.attendanceClaimed ? t('attended') : t('attendance')));
     attBtn.addEventListener('click', requestAttendance);
+    attCard.appendChild(attHead);
     attCard.appendChild(attBtn);
-    attCard.appendChild(makeNode('p', 'karma-credit-muted', t('attendanceInfo', { amount: money(amountVal) })));
-    dialog.appendChild(attCard);
+    body.appendChild(attCard);
 
     if (wallet.kind === 'guest' || !account()) {
-      var loginCard = makeNode('div', 'karma-credit-card');
-      loginCard.appendChild(makeNode('p', 'karma-credit-login-copy', t('loginBenefit')));
+      var loginCard = makeNode('div', 'karma-credit-card karma-credit-card--accent');
+      var loginHead = makeNode('div', 'karma-credit-login-head');
+      loginHead.appendChild(makeNode('span', 'karma-credit-pill', '+700'));
+      loginHead.appendChild(makeNode('p', 'karma-credit-login-copy', t('loginBenefit')));
+      loginCard.appendChild(loginHead);
       var loginLink = makeNode('a', 'karma-credit-action', t('login'));
       loginLink.href = (root.archerlabAccount && typeof root.archerlabAccount.loginUrl === 'function')
         ? root.archerlabAccount.loginUrl(root.location ? root.location.href : '')
         : 'https://account.archerlab.dev/?lang=' + lang();
       loginCard.appendChild(loginLink);
-      dialog.appendChild(loginCard);
+      body.appendChild(loginCard);
     }
 
-    var billing = makeNode('a', 'karma-credit-action', t('billing'));
+    var billing = makeNode('a', 'karma-credit-action karma-credit-action--footer');
     var baseAcc = (root.archerlabAccount && typeof root.archerlabAccount.accountUrl === 'function')
       ? root.archerlabAccount.accountUrl(root.location ? root.location.href : '')
       : 'https://account.archerlab.dev/account?lang=' + lang();
     billing.href = baseAcc + (baseAcc.indexOf('#') === -1 ? '#billing-card' : '');
     billing.target = '_blank';
     billing.rel = 'noopener noreferrer';
-    dialog.appendChild(billing);
+    billing.appendChild(makeNode('span', '', t('billing')));
+    billing.appendChild(svgIcon('arrow', 14));
+    body.appendChild(billing);
   }
 
   function open(options) {
@@ -642,8 +745,9 @@
     if (document.querySelector('.karma-credit-button')) return;
     var btn = makeNode('button', 'karma-credit-button');
     btn.type = 'button';
-    var icon = makeNode('span', 'karma-credit-button__icon', '\u2726');
+    var icon = makeNode('span', 'karma-credit-button__icon');
     icon.setAttribute('aria-hidden', 'true');
+    icon.appendChild(svgIcon('coin', 15));
     var labelEl = makeNode('span', 'karma-credit-button__label', t('balance'));
     var value = makeNode('span', 'karma-credit-button__value', '...');
     btn.appendChild(icon);
