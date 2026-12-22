@@ -3104,10 +3104,7 @@ async function writeKarmaConsistencyCache(env, analysisType, cacheKey, result, m
         schema_version = excluded.schema_version,
         options_key = excluded.options_key,
         perceptual_hash = excluded.perceptual_hash,
-        result_json = CASE
-          WHEN karma_analyses.status = 'success' AND excluded.status != 'success' THEN karma_analyses.result_json
-          ELSE excluded.result_json
-        END,
+        result_json = excluded.result_json,
         expires_at = excluded.expires_at,
         created_at = datetime('now', '+9 hours')
     `);
@@ -3535,7 +3532,7 @@ async function recordKarmaImageAnalysis(env, {
           status = excluded.status,
           input_json = excluded.input_json,
           result_json = CASE
-          WHEN karma_analyses.status = 'success' AND excluded.status != 'success' THEN karma_analyses.result_json
+          WHEN karma_image_analyses.status = 'success' AND excluded.status != 'success' THEN karma_image_analyses.result_json
           ELSE excluded.result_json
         END,
           error_message = excluded.error_message,
