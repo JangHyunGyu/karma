@@ -174,7 +174,7 @@
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,
   init: function(config) { this._pendingInit = config; },
-  shareKakao: function() { alert('Sharing is temporarily unavailable. Please refresh and try again.'); }
+  shareKakao: function() { alert('지금은 공유 기능을 사용할 수 없습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.'); }
 };
 </script>
 <script data-cfasync="false" src="/js/share.js?v=4"></script>
@@ -297,7 +297,7 @@ window.KarmaShare = window.KarmaShare || {
   <div id="loading" style="display:none;position:fixed;inset:0;background:rgba(10,10,30,0.92);z-index:999;justify-content:center;align-items:center;flex-direction:column">
     <div class="spinner"></div>
     <p style="color:#c9a044;font-size:1rem;font-weight:600;margin-top:16px;text-align:center" data-ko="관상을 분석하고 있습니다" data-en="Analyzing your face reading">관상을 분석하고 있습니다</p>
-    <p style="color:#ddd;font-size:0.92rem;font-weight:600;margin-top:10px;text-align:center;max-width:320px;line-height:1.55" data-ko="보통 30초~1분 걸려요. 길면 2분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요." data-en="This usually takes 30 seconds to 1 minute, and can take up to 2 minutes. Keep this screen open until it finishes.">보통 30초~1분 걸려요. 길면 2분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요.</p>
+    <p style="color:#ddd;font-size:0.92rem;font-weight:600;margin-top:10px;text-align:center;max-width:320px;line-height:1.55" data-ko="보통 30초~1분 걸립니다. 길면 2분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요." data-en="This usually takes 30 seconds to 1 minute, and can take up to 2 minutes. Keep this screen open until it finishes.">보통 30초~1분 걸립니다. 길면 2분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요.</p>
     <p id="loadingElapsed" style="color:#c9a044;font-size:0.95rem;font-weight:700;margin-top:12px;text-align:center">경과 0:00</p>
     <p id="loadingStatus" style="color:#888;font-size:0.8rem;margin-top:8px;text-align:center;max-width:320px;line-height:1.5">사진을 읽고 있습니다.</p>
   </div>
@@ -612,7 +612,7 @@ function renderAppearance(d) { var __oc1;
     const seasons = { spring: _L('봄', 'Spring'), summer: _L('여름', 'Summer'), autumn: _L('가을', 'Autumn'), winter: _L('겨울', 'Winter'), undetermined: _L('계절 판단 보류', 'Season undetermined') };
     const tones = { warm: _L('웜톤', 'Warm'), cool: _L('쿨톤', 'Cool'), neutral: _L('뉴트럴톤', 'Neutral'), undetermined: _L('톤 판단 보류', 'Undertone undetermined') };
     colorCard.innerHTML = '<h2>' + _L('🎨 퍼스널 컬러', '🎨 Personal Color') + '</h2>'
-      + '<p class="appearance-note">' + _L('사진 기반 추정이에요. 조명·보정·메이크업에 따라 달라질 수 있어요.', 'A photo-based estimate. Lighting, filters, and makeup can affect the result.') + '</p>'
+      + '<p class="appearance-note">' + _L('사진으로 추정한 결과입니다. 조명·보정·메이크업에 따라 달라질 수 있습니다.', 'A photo-based estimate. Lighting, filters, and makeup can affect the result.') + '</p>'
       + row(_L('예상 색상 계열', 'Suggested color family'), (seasons[c.season] || seasons.undetermined) + ' · ' + (tones[c.undertone] || tones.undetermined))
       + row(_L('사진에서 보이는 색감', 'Visible color cues'), c.observation)
       + '<div class="appearance-row"><h3>' + _L('비교해 볼 색', 'Colors to try') + '</h3><div class="appearance-palette">'
@@ -624,7 +624,7 @@ function renderAppearance(d) { var __oc1;
   const cosmeticItems = cosmeticConsultationItems(a && a.cosmetic_consultation);
   if (adult && cosmeticItems.length) {
     cosmeticCard.innerHTML = '<h2>' + _L('💬 성형 상담 포인트', '💬 Cosmetic Consultation Points') + '</h2>'
-      + '<p class="appearance-note">' + _L('성형을 고민 중이라면 전문의 상담 때 참고하세요. 사진만으로 수술의 필요성·적합성·결과를 판단할 수 없어요.', 'If you are considering a cosmetic procedure, use these points in a consultation with a qualified clinician. A photo cannot establish whether surgery is needed, suitable, or how it will turn out.') + '</p>'
+      + '<p class="appearance-note">' + _L('성형을 고민 중이라면 전문의 상담 때 참고하세요. 사진만으로 수술의 필요성·적합성·결과를 판단할 수 없습니다.', 'If you are considering a cosmetic procedure, use these points in a consultation with a qualified clinician. A photo cannot establish whether surgery is needed, suitable, or how it will turn out.') + '</p>'
       + cosmeticItems.map(item => '<div class="appearance-row"><h3>' + esc(item.area) + '</h3>'
         + row(_L('사진에서 보이는 특징', 'Visible features'), item.observation)
         + row(_L('바꾸려는 인상', 'Desired change'), item.goal)

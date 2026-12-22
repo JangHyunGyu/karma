@@ -26,7 +26,7 @@ Karma(카르마)는 생년월일을 입력하면 사주팔자, 오늘의 운세,
 
 ### How to use / 이용 방법
 1. Karma 메인에서 보고 싶은 메뉴(사주, 오늘의 운세, 올해의 운세, 궁합, 타로, 관상, 손금)를 고릅니다.
-2. 사주·운세·궁합은 양력 생년월일, 성별, 태어난 시를 입력합니다. 태어난 시를 모르면 "모름"을 선택합니다.
+2. 사주·운세·궁합은 생년월일(양력·음력), 성별, 태어난 시를 입력합니다. 태어난 시를 모르면 "모름"을 선택합니다.
 3. 타로는 질문을 적고 카드 3장을 고릅니다. 관상과 손금은 안내에 맞춰 찍은 사진을 올립니다.
 4. 분석 버튼을 누르고 결과가 나올 때까지 화면을 닫지 말고 기다립니다. 결과는 카카오톡으로 공유할 수 있습니다.
 
@@ -89,7 +89,7 @@ Karma is a free browser-based AI fortune service. Enter a birth date to get a Ko
 
 ### How to use / 이용 방법
 1. Open Karma and pick a menu: saju, daily fortune, yearly fortune, compatibility, tarot, face or palm.
-2. For saju, fortune and compatibility, enter a solar-calendar birth date, gender and birth hour. Choose "unknown" if you do not know the hour.
+2. For saju, fortune and compatibility, enter a birth date (solar or lunar), gender and birth hour. Choose "unknown" if you do not know the hour.
 3. For tarot, write a question and pick three cards. For face or palm reading, upload a photo taken as the instructions describe.
 4. Start the analysis and keep the page open until the result appears. You can share the result through KakaoTalk.
 
@@ -199,7 +199,7 @@ Karma's face reader gives you a free face reading online from a single photo. Up
 - Languages: English and Korean
 
 ### What the face reader looks at
-Face reading is a traditional practice of linking facial features to character and tendencies. Karma first describes what is visible in your photo, then connects each part to its symbolic meaning. The five zones are the forehead, eyes, nose, mouth, and jaw or cheeks. The overall score is the average of the five zone scores and is an entertainment indicator, not a measurement.
+Face reading is a traditional practice of linking facial features to character and tendencies. Karma first describes what is visible in your photo, then connects each part to its symbolic meaning. The six areas are the forehead, eyes, nose, mouth, jaw or cheeks, and skin condition. The overall score is the average of the six area scores (forehead, eyes, nose, mouth, jaw/cheek, and skin condition) and is an entertainment indicator, not a measurement.
 
 ### Photo tips for a better reading
 - Use a clear, front-facing photo with your face unobstructed.
@@ -261,7 +261,7 @@ If you searched for "face analysis online" or "free face analysis", note what Ka
 ### What "face analysis" means here
 Many "face analysis" tools measure symmetry, estimate age or score attractiveness. Karma does none of that. Its analysis is interpretive: it states what is visible in the photo, such as the width of the forehead or the shape of the eyes, and links it to the symbolic meaning used in traditional face reading. The result covers themes like personality, relationships and money.
 
-### The five zones
+### The six areas
 - Forehead: traditionally tied to early life, thinking and how you approach things.
 - Eyes: expression, attention and how you relate to people.
 - Nose: associated with money and self-image.
@@ -286,10 +286,10 @@ Yes, free with no signup or app.
 No. It does not identify anyone. It describes visible features for a traditional face reading.
 
 **Does it measure attractiveness, age or health?**
-No. The score is an entertainment indicator based on the five zones, and the reading is not medical advice.
+No. The score is an entertainment indicator based on the six areas, and the reading is not medical advice.
 
 **Which features are analysed?**
-Forehead, eyes, nose, mouth, and jaw or cheeks.
+Forehead, eyes, nose, mouth, jaw or cheeks, and skin condition.
 
 **What photo should I use?**
 One clear, bright, front-facing photo with no hat, sunglasses, mask or heavy filter.
@@ -373,7 +373,7 @@ Karma의 AI 관상 테스트는 가입 없이 무료로 이용할 수 있습니�
 - 언어: 한국어, 영어
 
 ### AI 관상 테스트가 보는 것
-관상은 얼굴의 생김새로 성향과 흐름을 읽는 전통 해석입니다. Karma는 사진에서 실제로 보이는 이마, 눈, 코, 입, 턱·광대의 형태를 먼저 설명하고, 그다음 전통 관상에서 쓰는 상징적 의미를 연결합니다. 종합 점수는 다섯 부위 점수의 평균이며 사진에 보이는 특징을 바탕으로 한 오락용 지표입니다.
+관상은 얼굴의 생김새로 성향과 흐름을 읽는 전통 해석입니다. Karma는 사진에서 실제로 보이는 이마, 눈, 코, 입, 턱·광대의 형태를 먼저 설명하고, 그다음 전통 관상에서 쓰는 상징적 의미를 연결합니다. 종합 점수는 여섯 부위(이마·눈·코·입·턱/광대·피부 상태) 점수의 평균이며 사진에 보이는 특징을 바탕으로 한 오락용 지표입니다.
 
 ### 사진을 고르는 요령
 - 정면 얼굴이 잘 보이는 사진을 사용합니다.
@@ -479,7 +479,7 @@ AI가 손바닥 사진에서 보이는 선의 특징을 읽고 풀이를 씁니�
 URL: https://karma.archerlab.dev/seo/saju-gunghap-calculator-muryo
 Last updated: 2026-10-02
 
-Karma의 사주 궁합 계산기는 두 사람의 사주를 나란히 비교합니다. 양력 생년월일과 성별, 아는 경우 태어난 시를 입력하면 일간 관계, 오행 보완, 합과 충을 바탕으로 궁합 점수와 강점, 주의할 점을 보여 줍니다. 가입 없이 무료입니다.
+Karma의 사주 궁합 계산기는 두 사람의 사주를 나란히 비교합니다. 생년월일(양력·음력)과 성별, 아는 경우 태어난 시를 입력하면 일간 관계, 오행 보완, 합과 충을 바탕으로 궁합 점수와 강점, 주의할 점을 보여 줍니다. 가입 없이 무료입니다.
 
 ### 한눈에 보기
 - 서비스: Karma 사주 궁합 계산기
@@ -498,7 +498,7 @@ Karma의 사주 궁합 계산기는 두 사람의 사주를 나란히 비교합�
 
 ### 이용 방법
 - 궁합 분석 페이지를 엽니다.
-- 본인의 양력 생년월일, 성별, 태어난 시를 입력하고 상대도 같은 항목을 입력합니다.
+- 본인의 생년월일(양력·음력), 성별, 태어난 시를 입력하고 상대도 같은 항목을 입력합니다.
 - 태어난 시를 모르면 "모름"을 고릅니다. 연주·월주·일주 중심으로 풀이합니다.
 - 밤 11시 30분에서 새벽 1시 30분 사이에 태어났다면 야자시/조자시 옵션으로 자정 기준 날짜 처리를 고를 수 있습니다.
 - 분석 버튼을 누르고 결과가 나올 때까지 화면을 닫지 않습니다.

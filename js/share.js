@@ -98,7 +98,7 @@
   }
 
   async function shareKakao(title, description, imageUrl) {
-    if (!_config) { alert('공유 설정 오류'); return; }
+    if (!_config) { alert((typeof document !== 'undefined' && document.documentElement.lang === 'en') ? 'Sharing is not configured.' : '공유 설정에 오류가 있습니다.'); return; }
     const btn = document.activeElement;
     if (btn && btn.tagName === 'BUTTON') btn.disabled = true;
     try {
@@ -120,7 +120,7 @@
         const ok = await copyToClipboard(shareUrl);
         const msg = ok
           ? (isEn ? 'Link copied to clipboard!\nPaste it in KakaoTalk to share.\n\n' + shareUrl
-                  : '링크를 복사했습니다!\n카카오톡 대화창에 붙여넣어 공유해 보세요.\n\n' + shareUrl)
+                  : '링크를 복사했습니다!\n카카오톡 대화창에 붙여 넣어 공유해 보세요.\n\n' + shareUrl)
           : (isEn ? 'Share this link:\n\n' + shareUrl
                   : '아래 링크를 복사해 공유해 보세요:\n\n' + shareUrl);
         alert(msg);

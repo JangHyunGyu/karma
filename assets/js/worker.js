@@ -98,8 +98,8 @@ const KARMA_CREDIT_MESSAGES = Object.freeze({
     INSUFFICIENT_CREDITS: '크레딧이 부족합니다. 출석체크나 충전으로 10 크레딧 이상 채운 뒤 이용해 주세요.',
     CREDITS_UNAVAILABLE: '크레딧 서비스를 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     CREDIT_PENDING: '이전 요청을 처리 중입니다. 잠시 후 다시 시도해 주세요.',
-    CREDIT_TURN_ALREADY_USED: '이미 처리된 요청입니다. 다시 조회해 주세요.',
-    CREDIT_TURN_CANCELLED: '취소된 요청입니다. 다시 조회해 주세요.',
+    CREDIT_TURN_ALREADY_USED: '이미 처리된 요청입니다. 다시 시도해 주세요.',
+    CREDIT_TURN_CANCELLED: '취소된 요청입니다. 다시 시도해 주세요.',
     INVALID_CREDIT_TURN: '요청 식별자가 올바르지 않습니다.',
   },
   en: {
@@ -2126,7 +2126,7 @@ const KARMA_TEXT_ANALYSIS_MESSAGES = {
     serverError: '서버 오류가 발생했습니다.',
     birthDateRequired: '생년월일을 입력해 주세요.',
     bothBirthDatesRequired: '두 사람의 생년월일을 모두 입력해 주세요.',
-    rateLimited: '분석 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+    rateLimited: '분석 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
   },
   en: {
     incompleteAiResponse: 'The AI response was incomplete. Please try again.',
@@ -2590,7 +2590,7 @@ ${hasQuestion ? question : '특별한 질문 없이 전체 운세를 봅니다'}
 
 ## 뽑힌 카드 (과거 → 현재 → 미래)
 ${cardDescs}
-${hasQuestion ? `\n중요: 모든 해석은 "${question}"이라는 질문과 연결되어야 합니다. 뜬구름 잡는 해석은 하지 마세요.` : '\n이 카드 조합이 가장 강하게 지지하는 현실 영역 하나만 골라 그 이유와 함께 깊게 다뤄주세요.'}`;
+${hasQuestion ? `\n중요: 모든 해석은 "${question}"이라는 질문과 연결되어야 합니다. 뜬구름 잡는 해석은 하지 마세요.` : '\n이 카드 조합이 가장 강하게 지지하는 현실 영역 하나만 골라 그 이유와 함께 깊게 다뤄 주세요.'}`;
 
   return { system, user, lang: 'ko' };
 }
@@ -2675,7 +2675,7 @@ const PHOTO_ANALYSIS_MESSAGES = {
     palmAnalysisFailed: 'AI 분석에 실패했습니다. 손바닥이 잘 보이는 사진을 사용해 주세요.',
     faceRejected: '분석할 수 있는 얼굴 사진이 아닙니다. 사람의 정면 얼굴이 선명하게 나온 사진을 올려 주세요.',
     palmRejected: '분석할 수 있는 손바닥 사진이 아닙니다. 손을 활짝 펴고 손금이 잘 보이는 사진을 올려 주세요.',
-    rateLimited: '사진 분석 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+    rateLimited: '사진 분석 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
   },
   en: {
     imageTooLarge: 'The image exceeds the 8 MB upload limit. Please use a smaller photo.',
@@ -2767,7 +2767,7 @@ function photoScoreInterpretationGuide(contractType) {
   const itemPath = contractType === 'face' ? 'categories' : 'lines';
   return `## 점수와 설명 일치 원칙 (전체 인구 대상 절대평가 채점)
 - ${itemPath}의 각 desc는 실제 관찰 → 판단 이유 → 전통 해석의 강점 또는 약점 → 점검할 행동 순서로 쓰되 3~4문장으로 정리하세요. 낮은 점수를 주고 설명에는 장점만 나열하지 마세요.
-- 각 항목의 최종 점수는 사용자가 아니라 서버가 rubric 세부 기준(1~5점·가시성 0~3점)에 따라 계산합니다. desc 본문에는 자의적인 숫자 점수를 적지 말고 눈에 보이는 특징과 약점 근거만 적으세요.
+- 각 항목의 최종 점수는 직접 정하는 것이 아니라 서버가 rubric 세부 기준(1~5점·가시성 0~3점)에 따라 계산합니다. desc 본문에는 자의적인 숫자 점수를 적지 말고 눈에 보이는 특징과 약점 근거만 적으세요.
 - 모든 사람을 대상으로 한 절대값(절대평가) 기준으로 채점하세요. 한 사람 안에서 억지로 점수 차이를 벌리거나 평균을 맞추지 마세요. 모든 부위가 실제로 뛰어나면 전 부위에 높은 점수(85~96점)를 주고 모든 부위가 부족하거나 약점이 뚜렷하면 전 부위에 낮은 점수(30~59점)를 주세요. 듣기 좋은 말로 포장하거나 습관적으로 70~80점대에 몰아넣지 마세요. 전체 인구 평균 기준점은 64점(B등급)입니다.
 - 모든 항목에 caution을 반드시 쓰세요. 높은 점수여도 칭찬만 쓰면 불완전한 응답입니다. desc에는 관찰과 점수의 이유를, caution에는 같은 특징의 약점이나 주의점과 대응 행동을 1~2문장으로 쓰세요. 서버가 두 내용을 이어서 표시하므로 desc에 caution 문장을 반복하지 마세요.
 - 88~96점(상위권 최상급)은 전체 사람 기준 비율·대칭·윤곽·기색 또는 선의 깊이·연속성이 사진에서 흠잡을 데 없이 뚜렷한 부위에 부여하세요. 75점 이상도 caution에서 어떤 상황을 조심해야 하는지 밝히세요. 관찰된 아쉬움이 없다면 같은 강점이 지나칠 때 생길 수 있는 걸림돌을 전통 해석 안에서 조건부로 설명하세요. 실제로 보이지 않는 형태의 결함을 만들지 마세요.
@@ -3749,8 +3749,8 @@ async function enforceKarmaAnalysisRateLimit(request, env, analysisType) {
   const retryAfter = Math.max(1, Math.ceil((expiresAt - now) / 1000));
   return json({
     error: analysisType === 'face' || analysisType === 'palm'
-      ? '사진 분석 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.'
-      : '분석 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+      ? '사진 분석 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'
+      : '분석 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
   }, 429, { 'Retry-After': String(retryAfter) });
 }
 
@@ -3956,7 +3956,7 @@ ${faceExpertRubric()}
 - 일곱 부위는 같은 기준으로 비교합니다. 피부를 기본값으로 고르지 마세요. 피부는 "피부 (기색)" 항목의 rubric에서 condition을 2 이하로 판정했고 사진에서 여드름·트러블, 심한 붉은기, 거친 피부결, 두드러진 모공·잡티가 다른 여섯 부위의 형태·비율 차이보다 더 뚜렷하게 보일 때만 고릅니다. condition이 3 이상이거나 피부가 대체로 깨끗하다고 서술했다면, 또는 탄력 유지·톤 정돈·예방 같은 일반 관리 목적이거나 조명·화질 때문에 피부만 흐리게 보이는 경우라면 피부가 아닌 여섯 부위 중에서 고르세요. 피부를 골랐을 때 options에는 관찰된 피부 고민에 맞는 피부과 시술·관리 후보(예: 여드름·모공 스케일링 및 진정 관리, 레이저 토닝, 피코 프락셀, 홍조·혈관 레이저, 스킨부스터, 필링 등)를 씁니다.
 - cosmetic_consultation과 각 항목의 options는 JSON 배열입니다. 배열 전체를 따옴표로 감싼 문자열로 반환하지 마세요.
 - 각 항목의 options에는 실제 수술·시술 명칭(name), 그 방법이 목표 부위의 어느 모양·비율을 바꾸기 위한 것인지(purpose), 진찰에서 확인할 조건 또는 핵심 위험(caution)을 가진 후보 1~2개를 적으세요. "어떤 시술이 가능한가요" 같은 질문만 쓰면 불완전한 결과입니다. 명칭 없이 "눈가 개선", "탄력 시술"로 뭉뚱그리지 마세요. 후보는 정보 제공을 위한 비교 대상이며 이 사진의 사람에게 적합하거나 필요하다고 판정하거나 결과·회복 기간을 보장하지 마세요. 보이는 특징만으로 질환이나 수술 적응증을 추정하지 마세요.
-- question은 제시한 후보와 원하는 변화에 대해 전문의에게 확인할 한 가지 구체적인 질문입니다. observation에는 실제 보이는 폭·길이·선·비율, goal에는 원하는 변화, options에는 방법과 목적을 나눠 적고 같은 말을 반복하지 마세요. 안내 문구는 화면에서 한 번 보여주므로 각 문장을 "전문의에게 상담하세요"로 끝내지 마세요.
+- question은 제시한 후보와 원하는 변화에 대해 전문의에게 확인할 한 가지 구체적인 질문입니다. observation에는 실제 보이는 폭·길이·선·비율, goal에는 원하는 변화, options에는 방법과 목적을 나눠 적고 같은 말을 반복하지 마세요. 안내 문구는 화면에서 한 번 보여 주므로 각 문장을 "전문의에게 상담하세요"로 끝내지 마세요.
 - observation은 현재 보이는 특징만 씁니다. "입체감을 살리면 더 세련되어진다" 같은 제안을 관찰인 것처럼 쓰지 마세요. goal도 "조화롭고 세련되게"로 끝내지 말고 어느 선을 덜 강조하거나 어느 부위가 더 드러나게 하려는지 밝히세요. 정면 사진 하나에서 측면 돌출 정도를 확정하지 마세요.
 - alternative에는 해당 부위의 인상을 달리 보여 줄 헤어·메이크업·안경·촬영 각도 중 하나만 구체적으로 제안하세요. 마사지·표정 운동·스트레칭·홈케어·기기·제품으로 탄력이나 얼굴 구조를 바꿀 수 있다는 설명은 쓰지 마세요.
 
@@ -4009,7 +4009,7 @@ ${faceExpertRubric()}
   },
   "quality_assessment": "(사진 품질, 정면성, 가림/조명/보정 여부. 분석 한계가 있으면 명시)",
   "visual_evidence": ["(사진에서 확인한 구체 특징 1)", "(사진에서 확인한 구체 특징 2)", "(최소 8개)"],
-  "summary": "(한줄 요약. 가장 뚜렷한 관찰 2개와 전통적 상징을 구분해 설명. 실제 인생사 단정 금지)",
+  "summary": "(한 줄 요약. 가장 뚜렷한 관찰 2개와 전통적 상징을 구분해 설명. 실제 인생사 단정 금지)",
   "categories": [
     {"name": "이마 (천정)", "rubric": {"structure": null, "symmetry": null, "condition": null, "visibility": null}, "score": null, "desc": "(3~4문장. forehead_observation과 일치하는 실제 형태와 rubric·점수 근거, 점수에 맞는 전통 해석의 강점 또는 약점, 점검할 행동)", "caution": "(관찰 근거에 연결된 약점 또는 주의점과 대응 행동 1~2문장. 높은 점수여도 필수. 확인 어려운 부위는 관찰 한계와 재촬영 방법)"},
     {"name": "눈 (눈매)", "rubric": {"structure": null, "symmetry": null, "condition": null, "visibility": null}, "score": null, "desc": "(3~4문장. 실제 형태와 rubric·점수 근거, 전통적인 관계 표현의 강점 또는 주의점, 대화할 때 점검할 행동)", "caution": "(관찰 근거에 연결된 약점 또는 주의점과 대응 행동 1~2문장. 높은 점수여도 필수. 확인 어려운 부위는 관찰 한계와 재촬영 방법)"},
@@ -4244,7 +4244,7 @@ ${palmExpertRubric()}
 - 결혼선은 측면이 보여야 판단 가능. 안 보이면 확인 어렵다고 쓰고, 이혼·재혼·불륜을 단정하지 마세요.
 - 건강 관련 내용은 의학적 진단이 아니라 생활관리 주의로만 표현하세요.
 - 재물선이 약하면 전통 수상학의 돈 관리 상징과 현실 점검 질문으로 설명하되 실제 습관·부·손실을 단정하지 마세요.
-- 점수 낮은 항목은 낮은 점수 + 직설적 설명. 평균 올리려 억지로 75+ 매기지 말 것
+- 점수 낮은 항목은 낮은 점수 + 직설적 설명. 평균 올리려 억지로 75+ 매기지 마세요
 
 ## 주요 손금 분석
 1. 생명선 - 활력·회복력·생활 리듬
@@ -4260,7 +4260,7 @@ ${palmExpertRubric()}
   "overall_score": null,
   "quality_assessment": "(사진 품질, 손바닥 전체 노출, 초점, 조명, 손금 선명도, 분석 한계)",
   "visual_evidence": ["(사진에서 확인한 구체 특징 1)", "(사진에서 확인한 구체 특징 2)", "(최소 8개)"],
-  "summary": "(한줄 요약. 가장 뚜렷한 선 1개와 약하거나 확인 어려운 선 1개의 실제 관찰 및 전통적 상징. 사건·연령 예측 금지)",
+  "summary": "(한 줄 요약. 가장 뚜렷한 선 1개와 약하거나 확인 어려운 선 1개의 실제 관찰 및 전통적 상징. 사건·연령 예측 금지)",
   "lines": [
     {"name": "생명선", "rubric": {"depth": null, "continuity": null, "definition": null, "visibility": null}, "score": null, "length": "길다/보통/짧다/확인 어려움", "desc": "(3~4문장. 생명선의 실제 깊이·연속성·호 형태와 rubric·점수 이유, 점수에 맞는 강점 또는 약점, 생활 점검 행동. 질병/사고 단정 금지)", "caution": "(관찰 근거에 연결된 약점 또는 주의점과 대응 행동 1~2문장. 높은 점수여도 필수. 확인 어려운 부위는 관찰 한계와 재촬영 방법)"},
     {"name": "두뇌선", "rubric": {"depth": null, "continuity": null, "definition": null, "visibility": null}, "score": null, "length": "길다/보통/짧다/확인 어려움", "desc": "(3~4문장. 실제 선의 시작·길이·기울기와 rubric·점수 이유, 전통 해석의 강점 또는 약점, 판단할 때 점검할 행동. 정신건강 추정 금지)", "caution": "(관찰 근거에 연결된 약점 또는 주의점과 대응 행동 1~2문장. 높은 점수여도 필수. 확인 어려운 부위는 관찰 한계와 재촬영 방법)"},
@@ -4274,7 +4274,7 @@ ${palmExpertRubric()}
     "wealth": "(재물 관련 선의 관찰과 전통적 돈 관리 상징, 현실 예산 점검 질문 3~4문장. 부·손실·시기 예측 금지)",
     "career": "(운명선·두뇌선 관찰과 전통적 업무 방식 상징, 현실 점검 질문 3~4문장. 직업 적합성·성공 단정 금지)",
     "love": "(연애/결혼운 3~4문장. 감정선·결혼선 가시성에 근거해 관계 방식, 맞는 상대 유형, 갈등 주의점을 경향으로 설명)",
-    "health": "(건강운 3~4문장. 손의 긴장도·선명도·생활 리듬 기반 주의. 특정 질병 확정, 사고 시기 단정 금지. 필요 시 일반적 검진 권장)"
+    "health": "(건강운 3~4문장. 손의 긴장도·선명도·생활 리듬 기반 주의. 특정 질병 확정, 사고 시기 단정 금지. 필요 시 일반적인 검진 권장)"
   },
   "advice": "(손금 기반 조언 3~4문장. 격언 금지. 관찰된 손금 특징에 연결해 이번 달/올해 실천할 행동을 구체적으로)"
 }` + langInstruction(analysisLang);
@@ -4773,8 +4773,8 @@ ${OHANG_RELATIONS}
 반드시 아래 JSON 형식으로만 응답. 문체는 명확하고 구체적으로:
 {
   "pillar_reading": {
-    "year": "(년주가 전체 원국에서 맡는 역할과 전통적 초년·외부환경 경향 3~4문장. 실제 가족사를 지어내지 말 것)",
-    "month": "(월주와 월지의 계절·사회 활동 경향 3~4문장. 직장 사건을 지어내지 말 것)",
+    "year": "(년주가 전체 원국에서 맡는 역할과 전통적 초년·외부환경 경향 3~4문장. 실제 가족사를 지어내지 마세요)",
+    "month": "(월주와 월지의 계절·사회 활동 경향 3~4문장. 직장 사건을 지어내지 마세요)",
     "day": "(일간·일지 관계로 본 자기표현과 가까운 관계 방식 3~4문장)",
     "hour": "(시주가 있을 때만 장기 목표·표현 경향 3~4문장. 시주 없으면 빈 문자열)"
   },
@@ -4873,19 +4873,19 @@ function buildFortunePrompt(saju, gender, year, lang, birthDate, luckyOverride =
 - 오행만으로 특정 장기나 질병, 투자 상품의 수익·손실, 법적 문제를 예측
 - 계산되지 않은 신강/신약·용신을 확정하거나 월별 합충 근거 없이 특정 월을 좋다/나쁘다고 지정
 - "전반적으로 무난", "긍정적으로 생각" 같은 재사용 가능한 문장
-- 해마다 같은 결론 반복 금지. 입력의 세운 60갑자 순번, 세운-원국 합/충, 일지-세운 지지 관계를 근거로 해당 연도만의 사건·월·행운 요소를 골라라
+- 해마다 같은 결론 반복 금지. 입력의 세운 60갑자 순번, 세운-원국 합/충, 일지-세운 지지 관계를 근거로 해당 연도만의 사건·월·행운 요소를 고르세요
 
-## 개인화 및 냉정한 직설 필수 (가장 중요 — 누구나 비슷한 좋은 말이 나오면 실패다)
-- 세운(올해 천간·지지)은 모든 사람이 똑같이 공유하는 값이다. 세운의 오행만 설명하는 도입부는 절대 금지(예: "올해는 ○(○) 기운이 강한 해라..." 금지).
-- 해석의 출발점은 항상 **이 사람의 원국**(일간, 역할별 표면 수, 최다·최저 오행, 내부 합충)이다. 세운은 방아쇠이며 현재 대운을 함께 고려하라.
-- 모든 분야(love, money, health, career)를 다 잘 풀린다고 미화하지 마라. 전체 사람들을 기준으로 한 절대적인 세운·대운 길흉에 따라 세운이 원국의 과다 오행을 더 키우거나 일지·월지를 충·상극하면 올해 가장 취약한 걸림돌과 손해 보기 쉬운 행동 패턴을 직설적으로 경고하라. 결핍 오행을 채우거나 합을 이루면 기회를 그대로 짚어라. 모든 분야가 다 충돌하면 전부 냉정하게 경고하고 모두 상생·합이면 전부 긍정 흐름으로 서술하라.
-- 일간·오행 구성이 다른 두 사람은 같은 해라도 결론이 확연히 달라야 한다. 같은 세운이 어떤 역할을 늘리는지 원국 지문과 비교하라.
+## 개인화 및 냉정한 직설 필수 (가장 중요 — 누구나 비슷한 좋은 말이 나오면 실패입니다)
+- 세운(올해 천간·지지)은 모든 사람이 똑같이 공유하는 값입니다. 세운의 오행만 설명하는 도입부는 절대 금지(예: "올해는 ○(○) 기운이 강한 해라..." 금지).
+- 해석의 출발점은 항상 **이 사람의 원국**(일간, 역할별 표면 수, 최다·최저 오행, 내부 합충)입니다. 세운은 방아쇠이며 현재 대운을 함께 고려하세요.
+- 모든 분야(love, money, health, career)를 다 잘 풀린다고 미화하지 마세요. 전체 사람들을 기준으로 한 절대적인 세운·대운 길흉에 따라 세운이 원국의 과다 오행을 더 키우거나 일지·월지를 충·상극하면 올해 가장 취약한 걸림돌과 손해 보기 쉬운 행동 패턴을 직설적으로 경고하세요. 결핍 오행을 채우거나 합을 이루면 기회를 그대로 짚으세요. 모든 분야가 다 충돌하면 전부 냉정하게 경고하고 모두 상생·합이면 전부 긍정 흐름으로 서술하세요.
+- 일간·오행 구성이 다른 두 사람은 같은 해라도 결론이 확연히 달라야 합니다. 같은 세운이 어떤 역할을 늘리는지 원국 지문과 비교하세요.
 - year_summary 첫 문장은 올해 우선할 선택과 부담이 커질 수 있는 걸림돌 상황을 쉬운 말로 직설 제시하고, 원국의 특정 신호와 세운 또는 현재 대운의 관계를 근거로 이어 쓰세요.
 - love, money, health, career, advice는 서로 다른 근거를 써야 합니다. 같은 "올해 조심" 문장을 분야명만 바꿔 반복하지 말고, 원국 오행·일지 관계·세운 합/충·대운 중 무엇을 근거로 삼았는지 문장 안에 드러내세요.
 - 각 항목에 [근거: 입력 신호]를 최소 한 번 표시하세요. lucky의 월은 제공된 월별 대표 신호 중 실제 합·충 또는 일간 관계가 있는 달만 선택하세요.
 
 ## 해석 원칙
-1. 세운·월운의 합충은 확정 사건이 아니라 변화 압력이 나타나는 영역과 대응 행동으로 번역하세요.
+1. 세운·월운의 합충은 확정 사건이 아니라 변화가 커지기 쉬운 영역과 대응 행동으로 번역하세요.
 2. 월을 언급할 때는 아래 월별 대표 월주의 실제 합·충·상생·상극을 문장 안에 함께 적으세요.
 3. 건강은 수면·과로·식사·스트레스 같은 일반 생활관리만 다루고 증상은 의료진에게 확인하도록 안내하세요.
 4. 연애는 관계에서 나타날 수 있는 표현·갈등 패턴과 대화 방법을 설명하고 외도·이별을 예언하지 마세요.
@@ -4906,7 +4906,7 @@ function buildFortunePrompt(saju, gender, year, lang, birthDate, luckyOverride =
     "direction": "(올해 행운의 방향)",
     "month": "(올해 가장 좋은 달)"
   },
-  "advice": "(올해 핵심 조언 3~4문장. 근거와 실행 시점을 포함하되 결과를 위협적으로 단정하지 말 것)"
+  "advice": "(올해 핵심 조언 3~4문장. 근거와 실행 시점을 포함하되 결과를 위협적으로 단정하지 마세요)"
 }` + langInstruction(lang);
 
   const user = `## 기본 정보
@@ -5012,13 +5012,13 @@ function buildDailyPrompt(saju, gender, todayStr, lang, birthDate, luckyOverride
 - 오행만으로 신체 부위의 증상이나 투자·결제 결과를 예측
 - 시간주 근거가 없는 시간대를 임의로 좋다/나쁘다고 지정
 - "긍정적으로 보내세요", "마음가짐이 중요" 같은 재사용 가능한 조언
-- 매일 같은 문장 구조와 결론 반복 금지. 입력의 오늘 날짜 식별자, 60갑자 순번, 일진-원국 합/충을 근거로 날짜별로 다른 사건·시간대·행운 색·숫자를 골라라
+- 매일 같은 문장 구조와 결론 반복 금지. 입력의 오늘 날짜 식별자, 60갑자 순번, 일진-원국 합/충을 근거로 날짜별로 다른 사건·시간대·행운 색·숫자를 고르세요
 
-## 개인화 및 냉정한 직설 필수 (가장 중요 — 누구나 비슷한 결과가 나오면 실패다)
-- 오늘의 일진(천간·지지)은 모든 사람이 똑같이 공유하는 값이다. 일진의 오행만 설명하는 도입부는 절대 금지(예: "오늘은 ○(○) 기운이 강한 날이라..." 금지).
-- 해석의 출발점은 항상 **이 사람의 원국**(일간, 역할별 표면 수, 최다·최저 오행, 합충)과 현재 대운이다. 일진이 이 지문을 어떻게 건드리는지로 풀어라.
-- 6개 분야(love, money, career, study, social, health)를 습관적으로 무난하거나 좋은 말로 채우지 마라. 오늘 일진과 원국의 실제 합·충·상생·상극을 절대 기준으로 평가하라. 과다 오행을 자극하거나 충·상극을 이루는 분야는 오늘 꼬이기 쉬운 걸림돌과 감정 마찰, 지출 실수를 직설적으로 짚어라. 일진이 원국 전체와 충돌하면 전 분야를 냉정하게 경고하고 전체와 상생·합이면 좋은 흐름으로 서술하라.
-- 일간·오행 구성이 다른 두 사람은 같은 날이라도 결론이 확연히 달라야 한다. 오행 과다/부족이 다르면 조심할 영역·시간대·조언이 달라진다.
+## 개인화 및 냉정한 직설 필수 (가장 중요 — 누구나 비슷한 결과가 나오면 실패입니다)
+- 오늘의 일진(천간·지지)은 모든 사람이 똑같이 공유하는 값입니다. 일진의 오행만 설명하는 도입부는 절대 금지(예: "오늘은 ○(○) 기운이 강한 날이라..." 금지).
+- 해석의 출발점은 항상 **이 사람의 원국**(일간, 역할별 표면 수, 최다·최저 오행, 합충)과 현재 대운입니다. 일진이 이 지문을 어떻게 건드리는지로 푸세요.
+- 6개 분야(love, money, career, study, social, health)를 습관적으로 무난하거나 좋은 말로 채우지 마세요. 오늘 일진과 원국의 실제 합·충·상생·상극을 절대 기준으로 평가하세요. 과다 오행을 자극하거나 충·상극을 이루는 분야는 오늘 꼬이기 쉬운 걸림돌과 감정 마찰, 지출 실수를 직설적으로 짚으세요. 일진이 원국 전체와 충돌하면 전 분야를 냉정하게 경고하고 전체와 상생·합이면 좋은 흐름으로 서술하세요.
+- 일간·오행 구성이 다른 두 사람은 같은 날이라도 결론이 확연히 달라야 합니다. 오행 과다/부족이 다르면 조심할 영역·시간대·조언이 달라집니다.
 - overall 첫 문장은 오늘 우선할 일이나 가장 경계해야 할 걸림돌 행동을 쉬운 말로 먼저 제시하고, 원국의 특정 신호와 오늘 일진 또는 현재 대운의 관계를 근거로 이어 쓰세요.
 - love, money, career, study, social, health는 같은 경고를 분야명만 바꿔 반복하면 실패입니다. 각 항목마다 원국 오행·일지 관계·일진 합/충·요일/60갑자 순번 중 서로 다른 근거를 골라야 합니다.
 - 각 항목에 [근거: 입력 신호]를 표시하세요. lucky.color와 lucky.number는 오늘 일진과 가장 희소한 표면 오행에서 도출하세요.
@@ -5030,7 +5030,7 @@ function buildDailyPrompt(saju, gender, todayStr, lang, birthDate, luckyOverride
 4. 금전은 예산 확인·결제 보류·계약 재검토 같은 일반 절차만 제안하고 손실이나 투자 성과를 예측하지 마세요.
 5. 건강은 과음·과로·수면·식사 같은 일반 생활관리만 다루고 증상을 예측하지 마세요.
 6. 직장·학업은 집중과 의사소통 방식의 상대적 흐름을 설명하고 실패 확률을 만들지 마세요.
-7. 합/충이 없더라도 오늘 지지와 일지의 오행 관계를 반드시 해석 근거로 삼아 전날과 다른 포인트를 만든다
+7. 합/충이 없더라도 오늘 지지와 일지의 오행 관계를 반드시 해석 근거로 삼아 전날과 다른 포인트를 만듭니다.
 
 ## 응답 형식
 반드시 아래 JSON 형식으로만 응답:
@@ -5151,7 +5151,7 @@ function buildCompatPrompt(sajuA, sajuB, score, grade, genderA, genderB, lang, b
 - **두루뭉술한 일반론 금지**. 주어진 데이터(일간, 일지, 오행 분포, 합/충, 대운)를 직접 인용
 - A가 B에게 부담을 줄 수 있는 상호작용과 B가 A에게 부담을 줄 수 있는 상호작용을 각각 근거와 함께 명시
 - 외도·이혼·성욕·질병·재산 손실·임신·출산 시기를 추정하거나 사실처럼 단정하지 마세요.
-- 일지와 수화 비율은 전통 명리의 관계 템포 참고값일 뿐 실제 성행동·충실도·성적 지향을 판단하는 자료가 아닙니다.
+- 일지와 수화 비율은 전통 명리의 관계 호흡 참고값일 뿐 실제 성행동·충실도·성적 지향을 판단하는 자료가 아닙니다.
 - 궁합 점수는 일간·일지·전체 원국의 합충·오행 보완을 가중 합산한 서비스용 휴리스틱이며 관계 성공 확률이 아닙니다.
 - 현재 대운이 판별된 경우에도 두 사람의 관계 사건을 확정하지 말고 각자가 예민해질 수 있는 주제와 대화 방법만 설명하세요.
 - 각 categories.desc와 advice에 [근거: 실제 조합 신호]를 표시하세요.
@@ -5192,7 +5192,7 @@ ${OHANG_RELATIONS}
 ## 응답 형식 (JSON 엄수)
 반드시 아래 JSON 형식으로만 응답하세요. categories의 각 score는 0~100 정수:
 {
-  "summary": "(두 사람의 궁합을 한 문장으로 솔직하게. 50자 이내. 예: '초반 불타지만 3년 고비 못 넘길 조합' 같이 직설)",
+  "summary": "(두 사람의 궁합을 한 문장으로 솔직하게. 50자 이내. 예: '초반에는 잘 통하지만 갈등이 쌓이면 쉽게 지치는 조합' 같이 직설)",
   "categories": {
     "personality": { "score": 0, "desc": "(일간·합충 근거로 본 의사소통과 갈등 처리 5~7문장)" },
     "intimacy": { "score": 0, "desc": "(일지·수화 표면 비율 근거로 본 정서적 친밀감과 애정 표현 5~7문장. 성행동 추정 금지)" },
@@ -5234,7 +5234,7 @@ ${rel.ganHap.length ? `- 천간합: ${rel.ganHap.join(', ')}` : '- 천간합: �
 ${rel.jiHap.length ? `- 지지육합: ${rel.jiHap.join(', ')}` : '- 지지육합: 없음'}
 ${rel.jiChung.length ? `- 지지충: ${rel.jiChung.join(', ')}` : '- 지지충: 없음'}
 ${complementary.length ? `- 오행 보완: ${complementary.join(', ')}` : '- 오행 보완: 없음'}
-- 음양 조합: A(${yinYangA}) + B(${yinYangB}) — ${yinYangMatch ? '음양 조화 (이상적)' : '동일 음양 (에너지 충돌 가능)'}
+- 음양 조합: A(${yinYangA}) + B(${yinYangB}) — ${yinYangMatch ? '음양 조화 (이상적)' : '동일 음양 (기질 충돌 가능)'}
 - 수화 비율: A(수${sajuA.ohangCount.수}/화${sajuA.ohangCount.화}), B(수${sajuB.ohangCount.수}/화${sajuB.ohangCount.화})
 - 재성: A=${SANGGEUK[sajuA.ilganOhang]}, B=${SANGGEUK[sajuB.ilganOhang]}
 - 토금 비율: A(토${sajuA.ohangCount.토}/금${sajuA.ohangCount.금}), B(토${sajuB.ohangCount.토}/금${sajuB.ohangCount.금})
@@ -5266,7 +5266,7 @@ async function handleRegister(request, env) {
   const { user_id, password, nickname, gender, interest_gender, birth_date, birth_time } = await request.json();
 
   if (!user_id || !password || !nickname || !gender || !interest_gender || !birth_date) {
-    return json({ error: '필수 항목을 모두 입력해주세요' }, 400);
+    return json({ error: '필수 항목을 모두 입력해 주세요.' }, 400);
   }
   if (!/^[a-zA-Z0-9]{3,20}$/.test(user_id)) {
     return json({ error: 'ID는 영문/숫자 3~20자' }, 400);
@@ -5298,22 +5298,22 @@ async function handleRegister(request, env) {
 
 async function handleLogin(request, env) {
   const { user_id, password } = await request.json();
-  if (!user_id || !password) return json({ error: 'user_id, password 필수' }, 400);
+  if (!user_id || !password) return json({ error: 'ID와 비밀번호를 입력해 주세요.' }, 400);
 
   const pw_hash = await hashPassword(password);
   const user = await env.DB.prepare(`SELECT ${SELECT_PROFILE} FROM lm_profiles WHERE user_id = ? AND password_hash = ?`).bind(user_id, pw_hash).first();
-  if (!user) return json({ error: 'ID 또는 비밀번호가 틀립니다' }, 401);
+  if (!user) return json({ error: 'ID 또는 비밀번호가 일치하지 않습니다.' }, 401);
 
   return json({ success: true, profile: user });
 }
 
 async function handleUpdateProfile(request, env) {
   const { user_id, password, nickname, bio, region } = await request.json();
-  if (!user_id || !password) return json({ error: 'user_id, password 필수' }, 400);
+  if (!user_id || !password) return json({ error: 'ID와 비밀번호를 입력해 주세요.' }, 400);
 
   const pw_hash = await hashPassword(password);
   const existing = await env.DB.prepare('SELECT id FROM lm_profiles WHERE user_id = ? AND password_hash = ?').bind(user_id, pw_hash).first();
-  if (!existing) return json({ error: 'ID 또는 비밀번호가 틀립니다' }, 401);
+  if (!existing) return json({ error: 'ID 또는 비밀번호가 일치하지 않습니다.' }, 401);
 
   await env.DB.prepare("UPDATE lm_profiles SET nickname=?, bio=?, region=?, updated_at=datetime('now') WHERE user_id=?").bind(nickname || '', bio || '', region || '', user_id).run();
   return json({ success: true });
@@ -5321,11 +5321,11 @@ async function handleUpdateProfile(request, env) {
 
 async function handleDeleteProfile(request, env) {
   const { user_id, password } = await request.json();
-  if (!user_id || !password) return json({ error: 'user_id, password 필수' }, 400);
+  if (!user_id || !password) return json({ error: 'ID와 비밀번호를 입력해 주세요.' }, 400);
 
   const pw_hash = await hashPassword(password);
   const result = await env.DB.prepare('DELETE FROM lm_profiles WHERE user_id = ? AND password_hash = ?').bind(user_id, pw_hash).run();
-  if (result.meta.changes === 0) return json({ error: 'ID 또는 비밀번호가 틀립니다' }, 401);
+  if (result.meta.changes === 0) return json({ error: 'ID 또는 비밀번호가 일치하지 않습니다.' }, 401);
   return json({ success: true });
 }
 

@@ -103,8 +103,8 @@ function startKarmaPhotoWait(kind) {
       en = 'Almost done. Please wait a little longer.';
     } else if (seconds >= longAt) {
       ko = face
-        ? '평소보다 조금 더 걸리고 있어요. 2분 안쪽이면 정상입니다.'
-        : '평소보다 조금 더 걸리고 있어요. 3분 안쪽이면 정상입니다.';
+        ? '평소보다 조금 더 걸리고 있습니다. 2분 안쪽이면 정상입니다.'
+        : '평소보다 조금 더 걸리고 있습니다. 3분 안쪽이면 정상입니다.';
       en = face
         ? 'This is taking a little longer than usual. Up to 2 minutes is normal.'
         : 'This is taking a little longer than usual. Up to 3 minutes is normal.';

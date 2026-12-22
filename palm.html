@@ -162,7 +162,7 @@
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,
   init: function(config) { this._pendingInit = config; },
-  shareKakao: function() { alert('Sharing is temporarily unavailable. Please refresh and try again.'); }
+  shareKakao: function() { alert('지금은 공유 기능을 사용할 수 없습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.'); }
 };
 </script>
 <script data-cfasync="false" src="/js/share.js?v=4"></script>
@@ -289,7 +289,7 @@ window.KarmaShare = window.KarmaShare || {
   <div id="loading" style="display:none;position:fixed;inset:0;background:rgba(10,10,30,0.92);z-index:999;justify-content:center;align-items:center;flex-direction:column">
     <div class="spinner"></div>
     <p style="color:#c9a044;font-size:1rem;font-weight:600;margin-top:16px;text-align:center" data-ko="손금을 분석하고 있습니다" data-en="Analyzing your palm lines">손금을 분석하고 있습니다</p>
-    <p style="color:#ddd;font-size:0.92rem;font-weight:600;margin-top:10px;text-align:center;max-width:320px;line-height:1.55" data-ko="보통 1~2분 걸려요. 길면 3분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요." data-en="This usually takes 1 to 2 minutes, and can take up to 3 minutes. Keep this screen open until it finishes.">보통 1~2분 걸려요. 길면 3분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요.</p>
+    <p style="color:#ddd;font-size:0.92rem;font-weight:600;margin-top:10px;text-align:center;max-width:320px;line-height:1.55" data-ko="보통 1~2분 걸립니다. 길면 3분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요." data-en="This usually takes 1 to 2 minutes, and can take up to 3 minutes. Keep this screen open until it finishes.">보통 1~2분 걸립니다. 길면 3분까지 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 마세요.</p>
     <p id="loadingElapsed" style="color:#c9a044;font-size:0.95rem;font-weight:700;margin-top:12px;text-align:center">경과 0:00</p>
     <p id="loadingStatus" style="color:#888;font-size:0.8rem;margin-top:8px;text-align:center;max-width:320px;line-height:1.5">손금을 읽고 있습니다.</p>
   </div>

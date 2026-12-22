@@ -104,7 +104,7 @@ async function loadMatches() {
       <div class="match-card fade-in" onclick="openChat('${esc(m.user_id)}','${esc(m.nickname)}')">
         <div class="match-info">
           <div class="name">${esc(m.nickname)} <span style="font-size:0.75rem;color:#888">${OHANG_EMOJI[m.ohang]||''} ${esc(m.ohang||'')}</span></div>
-          <div class="meta">${m.last_message ? esc(m.last_message) : '아직 대화를 시작하지 않았어요'}</div>
+          <div class="meta">${m.last_message ? esc(m.last_message) : '아직 대화를 시작하지 않았습니다'}</div>
         </div>
         ${m.unread_count > 0 ? '<span style="background:#e94560;color:#fff;border-radius:50%;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700">'+m.unread_count+'</span>' : ''}
       </div>
