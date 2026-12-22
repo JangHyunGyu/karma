@@ -768,7 +768,7 @@
     menuEl.appendChild(summaryCard);
 
     var actions = createEl('div', 'menu-actions');
-    if ((key === 'harem' || key === 'cupid' || key === 'chatbot') && hasCreditsModal()) {
+    if ((key === 'harem' || key === 'cupid' || key === 'chatbot' || key === 'karma' || key === 'golf') && hasCreditsModal()) {
       var credBtn = createEl('button', 'menu-btn menu-btn--credits', t('creditsModal'));
       credBtn.type = 'button';
       credBtn.setAttribute('data-action', 'credits');

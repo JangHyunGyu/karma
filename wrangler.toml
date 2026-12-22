@@ -25,8 +25,14 @@ binding = "AI"
 service = "openrouter-api"
 entrypoint = "KarmaAiEntrypoint"
 
+[[services]]
+binding = "CREDITS"
+service = "harem-room"
+entrypoint = "BillingService"
+
 [vars]
 CORS_ORIGIN = "*"
+CREDITS_ENFORCED = "true"
 
 # Optional management access. Configure with:
 # npx wrangler secret put KARMA_ADMIN_TOKEN

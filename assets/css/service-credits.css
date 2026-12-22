@@ -1,0 +1,314 @@
+.lang-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.karma-credit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(223, 190, 122, 0.45);
+  border-radius: 999px;
+  background: rgba(21, 19, 26, 0.92);
+  color: #f4d898;
+  font-family: var(--font-sans, inherit);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.karma-credit-button:hover {
+  border-color: #dfbe7a;
+  background: #25202e;
+  color: #fff2ce;
+}
+
+.karma-credit-button:focus-visible {
+  outline: 2px solid #dfbe7a;
+  outline-offset: 2px;
+}
+
+.karma-credit-button.is-unavailable {
+  border-color: rgba(255, 130, 145, 0.5);
+  color: #ffb8c1;
+}
+
+.karma-credit-button__icon {
+  color: #dfbe7a;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.karma-credit-button--floating {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 60;
+}
+
+.karma-credit-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  inset: 0;
+  width: min(460px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  border: 1px solid rgba(223, 190, 122, 0.48);
+  border-radius: 16px;
+  background: #16141d;
+  color: #f4efe6;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.68);
+  overflow: auto;
+  font-family: var(--font-sans, inherit);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.karma-credit-dialog::backdrop {
+  background: rgba(5, 4, 9, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.karma-credit-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(223, 190, 122, 0.24);
+}
+
+.karma-credit-heading h2 {
+  flex: 1;
+  margin: 0;
+  color: #f4d898;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.karma-credit-close {
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(223, 190, 122, 0.35);
+  border-radius: 10px;
+  background: #231f2e;
+  color: #f4d898;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.karma-credit-close:hover {
+  border-color: #dfbe7a;
+  background: #2f2a3e;
+}
+
+.karma-credit-summary {
+  padding: 16px 20px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(223, 190, 122, 0.38);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(201, 160, 68, 0.14), rgba(31, 26, 42, 0.92));
+  text-align: center;
+}
+
+.karma-credit-caption {
+  display: block;
+  color: #d6c5a3;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.karma-credit-total {
+  margin: 4px 0;
+  color: #ffe9b8;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.karma-credit-muted {
+  margin: 4px 0 0;
+  color: #bdb6aa;
+  font-size: 0.8rem;
+  word-break: keep-all;
+}
+
+.karma-credit-copy {
+  margin: 8px 0;
+  color: #ece6dc;
+  font-size: 0.88rem;
+  word-break: keep-all;
+}
+
+.karma-credit-warning {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 130, 145, 0.52);
+  border-radius: 10px;
+  background: rgba(110, 28, 42, 0.48);
+  color: #ffd6dc;
+  font-weight: 600;
+  font-size: 0.86rem;
+  word-break: keep-all;
+}
+
+.karma-credit-rules {
+  padding: 2px 4px 8px;
+}
+
+.karma-credit-card {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(223, 190, 122, 0.24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.karma-credit-login-copy {
+  margin: 0 0 8px;
+  color: #f0d79c;
+  font-size: 0.84rem;
+  word-break: keep-all;
+}
+
+.karma-credit-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(223, 190, 122, 0.35);
+  border-radius: 10px;
+  background: #231f2e;
+  color: #f2e8d5;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.karma-credit-action:hover {
+  border-color: #dfbe7a;
+  background: #2f2a3d;
+}
+
+.karma-credit-action--primary {
+  border-color: #c9a044;
+  background: linear-gradient(135deg, #c9a044, #9f7929);
+  color: #120f17;
+}
+
+.karma-credit-action--primary:hover {
+  background: linear-gradient(135deg, #deb75c, #b58c34);
+}
+
+.karma-credit-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.karma-credit-card .karma-credit-action:first-child {
+  margin-top: 0;
+}
+
+.karma-credit-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.karma-credit-btn-row .karma-credit-action {
+  margin-top: 0;
+}
+
+.karma-attendance-dialog > h2,
+.karma-attendance-notice > h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  color: #f4d898;
+  font-size: 1.15rem;
+}
+
+.karma-attendance-dialog > p,
+.karma-attendance-notice > p {
+  text-align: center;
+}
+
+.karma-credit-dialog :focus-visible {
+  outline: 2px solid #f4d898;
+  outline-offset: 2px;
+}
+
+.karma-credit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 2147483100;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  border: 1px solid rgba(223, 190, 122, 0.55);
+  border-radius: 10px;
+  background: #1f1a28;
+  color: #ffe9b8;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  text-align: center;
+}
+
+@media (max-width: 639px) {
+  .lang-select-wrap {
+    gap: 6px;
+  }
+  .karma-credit-button {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+  .karma-credit-dialog {
+    padding: 16px;
+  }
+  .karma-credit-total {
+    font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .karma-credit-button__label {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .karma-credit-button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+}

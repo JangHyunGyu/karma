@@ -231,6 +231,8 @@ window.KarmaShare = window.KarmaShare || {
     <meta name="robots" content="index, follow, max-image-preview:large">
   <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
   <script src="/assets/js/account-badge-clearance.js?v=20261217-v7" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
+  <link rel="stylesheet" href="/assets/css/service-credits.css?v=20261222-v1">
+  <script src="/assets/js/service-credits.js?v=20261222-v1" defer data-credit-auto-attendance="true"></script>
 </head>
 <body class="bg-saju">
 <div class="header-bg"></div>
@@ -497,7 +499,8 @@ analyzeBtn.addEventListener('click', async () => {
       lang: 'ko',
     };
     const sourceHash = imageHashPromise ? await imageHashPromise : imageSourceHash;
-    const resp = await fetch(`${API}/api/palm-reading`, {
+    const _fetch = (typeof window !== 'undefined' && window.KarmaCredits && typeof window.KarmaCredits.fetch === 'function') ? window.KarmaCredits.fetch : fetch;
+    const resp = await _fetch(`${API}/api/palm-reading`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -511,6 +514,7 @@ analyzeBtn.addEventListener('click', async () => {
       }),
     });
     const data = await resp.json().catch(() => ({}));
+    if (data && data._creditHandled) return;
     if (!resp.ok || data.error) throw new Error(data.error || _L('서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.','A server error occurred. Please try again later.'));
     window._palmInput = palmInput;
     window._palmResult = data;

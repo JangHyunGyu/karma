@@ -87,8 +87,87 @@ async function logPerfStats(env, ctx, row) {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Karma-Admin-Token',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Karma-Admin-Token, X-Credit-Turn-Id, X-Device-Fp',
+  'Access-Control-Expose-Headers': 'X-Karma-Cache, X-Credit-Turn, Retry-After',
 };
+
+const KARMA_CREDIT_PRICE = 10;
+const KARMA_CREDIT_MESSAGES = Object.freeze({
+  ko: {
+    UNAUTHORIZED: '크레딧 확인을 위한 인증 정보가 없습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.',
+    INSUFFICIENT_CREDITS: '크레딧이 부족합니다. 출석체크나 충전으로 10 크레딧 이상 채운 뒤 이용해 주세요.',
+    CREDITS_UNAVAILABLE: '크레딧 서비스를 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    CREDIT_PENDING: '이전 요청을 처리 중입니다. 잠시 후 다시 시도해 주세요.',
+    CREDIT_TURN_ALREADY_USED: '이미 처리된 요청입니다. 다시 조회해 주세요.',
+    CREDIT_TURN_CANCELLED: '취소된 요청입니다. 다시 조회해 주세요.',
+    INVALID_CREDIT_TURN: '요청 식별자가 올바르지 않습니다.',
+  },
+  en: {
+    UNAUTHORIZED: 'Missing session token for credit verification. Please reload and try again.',
+    INSUFFICIENT_CREDITS: 'Not enough credits. Please check in or top up so you have at least 10 credits.',
+    CREDITS_UNAVAILABLE: 'The credit service is temporarily unavailable. Please try again shortly.',
+    CREDIT_PENDING: 'Your previous request is still processing. Please wait a moment.',
+    CREDIT_TURN_ALREADY_USED: 'This request was already processed. Please try again.',
+    CREDIT_TURN_CANCELLED: 'This request was cancelled. Please try again.',
+    INVALID_CREDIT_TURN: 'Invalid request identifier.',
+  },
+});
+
+function getKarmaCreditMessage(lang, code) {
+  const bucket = lang === 'en' ? KARMA_CREDIT_MESSAGES.en : KARMA_CREDIT_MESSAGES.ko;
+  return bucket[code] || bucket.CREDITS_UNAVAILABLE;
+}
+
+function getKarmaBearerToken(request) {
+  const authorization = String(request?.headers?.get?.('Authorization') || '');
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : '';
+}
+
+function resolveKarmaTurnId(request, requestId) {
+  const raw = String(request?.headers?.get?.('X-Credit-Turn-Id') || '').trim();
+  if (/^[A-Za-z0-9:_.-]{8,160}$/.test(raw)) return raw;
+  return `karma_${requestId}`;
+}
+
+async function computeKarmaCreditRequestHash(analysisType, turnId, request) {
+  const contentLen = String(request?.headers?.get?.('Content-Length') || '');
+  const raw = `karma|${analysisType}|${turnId}|${contentLen}`;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function withKarmaCreditHeader(response, value) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  headers.set('X-Credit-Turn', value);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function isBillableKarmaInput(request, analysisType, body, photoBody) {
+  if (analysisType === 'face' || analysisType === 'palm') {
+    if (getOversizedPhotoRequestError(request)) return false;
+    if (!isPlainAiObject(photoBody)) return false;
+    const photoLang = normalizePhotoAnalysisLang(photoBody.lang);
+    const validated = validatePhotoImageInput(photoBody.image, photoBody.mimeType, photoLang);
+    return !validated.error;
+  }
+  if (!isPlainAiObject(body) || !hasValidKarmaCalendarInput(body)) return false;
+  if (analysisType === 'compat') {
+    return Boolean(body.personA?.birth_date && body.personB?.birth_date);
+  }
+  if (analysisType === 'tarot') {
+    if (!Array.isArray(body.cards) || body.cards.length !== 3) return false;
+    const ids = body.cards.map((c) => c?.id);
+    if (new Set(ids).size !== 3) return false;
+    return ids.every((id) => TAROT_MAJOR_ARCANA.some((t) => t.id === id));
+  }
+  return Boolean(body.birth_date);
+}
 
 const KARMA_ANALYSIS_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const KARMA_ANALYSIS_RATE_LIMITS = Object.freeze({
@@ -3465,18 +3544,73 @@ async function handleLoggedKarmaAnalysis(request, env, ctx, analysisType, handle
   const requestForLog = isPhotoAnalysis ? null : request.clone();
   const requestId = crypto.randomUUID();
   const analysisContext = { r2Key: '', aiCalled: false };
+  const creditsActive = aiService !== 'LOCAL' && !rateLimitError && (Boolean(env?.CREDITS) || env?.CREDITS_ENFORCED === 'true');
+  let creditReservation = null;
   let response;
   try {
     let body;
+    let photoBody;
     if (!isPhotoAnalysis) {
       try { body = await request.clone().json(); } catch (_) {}
+    } else if (creditsActive && !getOversizedPhotoRequestError(request)) {
+      try { photoBody = await request.clone().json(); } catch (_) {}
     }
-    response = isPhotoAnalysis || (isPlainAiObject(body) && hasValidKarmaCalendarInput(body))
-      ? await handler(request, env, requestId, rateLimitError, analysisContext)
-      : json({ error: getKarmaTextAnalysisMessage(await karmaRequestLang(request), 'invalidRequest') }, 400);
+    const validInput = isPhotoAnalysis || (isPlainAiObject(body) && hasValidKarmaCalendarInput(body));
+    if (!validInput) {
+      response = json({ error: getKarmaTextAnalysisMessage(await karmaRequestLang(request), 'invalidRequest') }, 400);
+    } else {
+      if (creditsActive && isBillableKarmaInput(request, analysisType, body, photoBody)) {
+        const creditLang = isPhotoAnalysis
+          ? normalizePhotoAnalysisLang(photoBody?.lang)
+          : normalizeKarmaTextAnalysisLang(body?.lang || (/^en\b/i.test(request.headers.get('Accept-Language') || '') ? 'en' : 'ko'));
+        if (!env?.CREDITS || typeof env.CREDITS.reserveServiceTurn !== 'function') {
+          return json({ error: getKarmaCreditMessage(creditLang, 'CREDITS_UNAVAILABLE'), code: 'CREDITS_UNAVAILABLE' }, 503);
+        }
+        const token = getKarmaBearerToken(request);
+        if (!token) {
+          return json({ error: getKarmaCreditMessage(creditLang, 'UNAUTHORIZED'), code: 'UNAUTHORIZED' }, 401);
+        }
+        const turnId = resolveKarmaTurnId(request, requestId);
+        const requestHash = await computeKarmaCreditRequestHash(analysisType, turnId, request);
+        const reserve = await env.CREDITS.reserveServiceTurn({
+          token,
+          turnId,
+          app: 'karma',
+          price: KARMA_CREDIT_PRICE,
+          requestHash,
+        });
+        if (!reserve?.ok) {
+          const code = reserve?.error || 'CREDITS_UNAVAILABLE';
+          return json({
+            error: getKarmaCreditMessage(creditLang, code),
+            code,
+            ...(reserve?.wallet ? { wallet: reserve.wallet } : {}),
+          }, reserve?.status || 503);
+        }
+        if (reserve.acquired) {
+          creditReservation = { owner: reserve.owner, turnId: reserve.turnId || turnId, nonce: reserve.nonce || '' };
+        }
+      }
+      response = await handler(request, env, requestId, rateLimitError, analysisContext);
+    }
   } catch (error) {
     response = karmaAiServiceErrorResponse(error)
       || json({ error: error?.message || 'Server error' }, 500);
+  }
+  if (creditReservation && env?.CREDITS && typeof env.CREDITS.settleServiceTurn === 'function') {
+    const chargeSuccess = Boolean(response && response.ok);
+    try {
+      await env.CREDITS.settleServiceTurn({
+        owner: creditReservation.owner,
+        turnId: creditReservation.turnId,
+        nonce: creditReservation.nonce,
+        success: chargeSuccess,
+        status: response?.status || 500,
+      });
+    } catch (settleErr) {
+      console.error('[KarmaCredits] settle failed:', settleErr?.message || settleErr);
+    }
+    response = withKarmaCreditHeader(response, chargeSuccess ? 'charged' : 'refunded');
   }
   const responseForLog = response.clone();
   const persist = async () => {

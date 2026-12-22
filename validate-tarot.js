@@ -79,7 +79,8 @@ if (/binding\s*=\s*"AI"[\s\S]*?entrypoint\s*=\s*"KarmaAiEntrypoint"/.test(wrangl
 } else {
   fail('AI 서비스 바인딩 또는 KarmaAiEntrypoint 누락');
 }
-if ((wranglerSrc.match(/\[\[services\]\]/g) || []).length === 1
+if (/binding\s*=\s*"AI"[\s\S]*?entrypoint\s*=\s*"KarmaAiEntrypoint"/.test(wranglerSrc)
+    && (wranglerSrc.match(/binding\s*=\s*"AI"/g) || []).length === 1
     && !/DEEPSEEK_TEXT|OPENROUTER_MEDIA/.test(wranglerSrc + workerSrc)) {
   pass('Karma AI 공급자 전환 지점이 단일 바인딩으로 통합됨');
 } else {
