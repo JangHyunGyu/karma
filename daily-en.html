@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <style>
   .fortune-grid { display: grid; gap: 14px; }
   .fortune-2col { display: grid; gap: 14px; grid-template-columns: 1fr; }
@@ -110,8 +110,8 @@
     <meta name="twitter:image" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta name="twitter:image:alt" content="Golden yin-yang artwork for Karma fortune readings">
     <meta name="robots" content="index, follow, max-image-preview:large">
-  <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
-  <script src="/assets/js/account-badge-clearance.js?v=20261217-v7" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
+  <script src="/assets/js/archerlab-session.js?v=3" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
+  <script src="/assets/js/account-badge-clearance.js?v=20261223-v8" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
   <link rel="stylesheet" href="/assets/css/service-credits.css?v=20261222-v2">
   <script src="/assets/js/service-credits.js?v=20261222-v2" defer data-credit-auto-attendance="true"></script>
 </head>
@@ -163,7 +163,7 @@
         <span id="yajasiSwitch" style="display:inline-block;width:36px;height:20px;background:rgba(255,255,255,0.12);border-radius:10px;position:relative;transition:background 0.2s;flex-shrink:0">
           <span style="position:absolute;top:2px;left:2px;width:16px;height:16px;background:#666;border-radius:50%;transition:all 0.2s"></span>
         </span>
-        <input type="checkbox" id="yajasiToggle" style="display:none" onchange="const sw=document.getElementById('yajasiSwitch');const dot=sw.querySelector('span');if(this.checked){sw.style.background='rgba(201,160,68,0.5)';dot.style.left='18px';dot.style.background='#c9a044';}else{sw.style.background='rgba(255,255,255,0.12)';dot.style.left='2px';dot.style.background='#666';}">
+        <input type="checkbox" id="yajasiToggle" style="display:none" onchange="const sw=document.getElementById('yajasiSwitch');const dot=sw.querySelector('span');if(this.checked){sw.style.background='rgba(201,160,68,0.5)';dot.style.left='18px';dot.style.background='#c9a044';}else{sw.style.background='rgba(255,255,255,0.12)';dot.style.left='2px';dot.style.background='#666';}saveInputs();">
         <span style="font-size:0.8rem;color:#aaa;margin-left:8px">Night/Morning Ja-si</span>
       </label>
       <span style="font-size:0.7rem;color:#666;cursor:pointer;border:1px solid rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px" onclick="document.getElementById('yajasiInfo').style.display=document.getElementById('yajasiInfo').style.display==='none'?'block':'none'">What's this?</span>
@@ -241,7 +241,7 @@
 </div>
 
 <script src="/js/lunar.js?v=2"></script>
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,

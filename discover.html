@@ -33,9 +33,9 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
-  <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
+  <script src="/assets/js/archerlab-session.js?v=3" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
 </head>
 <body>
 <div class="container wide">
@@ -63,10 +63,10 @@
   </div>
 </div>
 
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 const userId = sessionStorage.getItem('user_id');
-if (!userId) location.href = '/login.html'; return;
+if (!userId) location.replace('/login.html');
 
 document.getElementById('myInfo').textContent = userId;
 
@@ -115,7 +115,7 @@ function doLogout() {
 
 function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-loadMatches();
+if (userId) loadMatches();
 </script>
 </body>
 </html>

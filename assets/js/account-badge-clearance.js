@@ -60,6 +60,16 @@
     return r;
   }
 
+  // The badge and its row are fixed, but page content scrolls. Compare content where it sits
+  // at the top of the page, so placing during a scroll does not push it by the scroll distance.
+  function flowOffset(el) {
+    for (let n = el; n && n !== root; n = n.parentElement) {
+      const pos = getComputedStyle(n).position;
+      if (pos === 'fixed' || pos === 'sticky') return 0;
+    }
+    return window.scrollY || 0;
+  }
+
   function nodes(sels) {
     const out = [];
     sels.forEach((sel) => {
@@ -268,12 +278,13 @@
     below.forEach((el) => {
       const r = box(el);
       if (!r) return;
+      const off = flowOffset(el);
       const hitObs = topObstacles.filter((obs) =>
         r.left < obs.right + GAP && r.right > obs.left - GAP &&
-        r.top < obs.bottom + GAP && r.bottom > obs.top
+        r.top + off < obs.bottom + GAP && r.bottom + off > obs.top
       );
       if (!hitObs.length) return;
-      settleDown(el, Math.max(...hitObs.map((o) => o.bottom)) + GAP);
+      settleDown(el, Math.max(...hitObs.map((o) => o.bottom)) + GAP - off);
     });
 
     pad.forEach((el) => {
@@ -393,9 +404,10 @@
     push.forEach((el) => {
       const r = box(el, true);
       if (!r) return;
-      const over = rects.filter((m) => m.left < r.right && m.right > r.left && m.top < r.bottom);
+      const off = flowOffset(el);
+      const over = rects.filter((m) => m.left < r.right && m.right > r.left && m.top < r.bottom + off);
       if (!over.length) return;
-      settleDown(el, Math.max(...over.map((m) => m.bottom)) + GAP);
+      settleDown(el, Math.max(...over.map((m) => m.bottom)) + GAP - off);
     });
   }
 

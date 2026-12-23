@@ -183,3 +183,48 @@ test('public builds exclude internal documentation at every depth', () => {
     for(const rel of ['index.html','images/card.webp'])assert.equal(fs.readFileSync(path.join(temp,'dist',rel),'utf8'),'fixture');
   } finally {fs.rmSync(temp,{recursive:true,force:true});}
 });
+
+test('storage failures reach the router error handler and never expose the raw message', async () => {
+  const kv={get:async()=>{throw new Error('KV down');},put:async()=>{throw new Error('KV down');}};
+  const env=new Proxy({},{get:(_,name)=>name==='AI'||name==='CREDITS'?undefined:/KV|SHARE|CACHE/i.test(String(name))?kv:undefined});
+  const requests=[
+    new Request('https://karma-api.example/api/share/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'saju',lang:'ko',input:{birth_date:'2000-01-01'},result:{ok:true}})}),
+    new Request('https://karma-api.example/api/share/abcdefgh')
+  ];
+  for(const request of requests) {
+    const response=await worker().fetch(request,env,{});
+    assert.equal(response.status,500,request.url);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'),'*');
+    assert.deepEqual(await response.json(),{error:'Internal Server Error'});
+  }
+});
+
+test('a credit service failure returns the localized message and keeps the original in the log', async () => {
+  for(const [lang,message] of [['ko','서버 오류가 발생했습니다.'],['en','A server error occurred.']]) {
+    const bound=[];
+    const statement={bind:(...values)=>{bound.push(...values);return statement;},run:async()=>({}),first:async()=>null,all:async()=>({results:[]})};
+    const env={DB:{prepare:()=>statement,batch:async()=>[],exec:async()=>({})},AI:{complete:async()=>{throw new Error('Unexpected AI call');}},
+      CREDITS:{reserveServiceTurn:async()=>{throw new Error('D1_ERROR: network');},settleServiceTurn:async()=>({})}};
+    const response=await worker().fetch(new Request('https://karma-api.example/api/saju',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer test'},body:JSON.stringify({birth_date:'2000-01-01',lang})}),env,{});
+    assert.equal(response.status,500);
+    assert.deepEqual(await response.json(),{error:message});
+    assert.ok(bound.includes('D1_ERROR: network'),'the stored analysis log keeps the original error');
+  }
+});
+
+test('closed matching pages have valid scripts and request nothing without a login', () => {
+  for(const page of ['match','matches','discover']) for(const suffix of ['','-en']) {
+    const html=fs.readFileSync(path.join(root,page+suffix+'.html'),'utf8');
+    const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match=>match[1]).find(code=>/loadMatch(?:es)?\(\)/.test(code));
+    assert.ok(source,page+suffix);
+    let redirected='';let calls=0;
+    const element={style:{},classList:{add(){},remove(){}},addEventListener(){}};
+    require('node:vm').runInNewContext(source,{
+      URLSearchParams,encodeURIComponent,console,API_BASE:'',fetch:async()=>{calls++;return new Response('{}');},alert(){},setInterval(){},setTimeout(){},
+      location:{search:'',replace:url=>{redirected=url;}},sessionStorage:{getItem:()=>null},
+      document:{getElementById:()=>element,querySelector:()=>element,addEventListener(){}},window:{addEventListener(){}}
+    });
+    assert.equal(redirected,(page==='match'?'/discover':'/login')+suffix+'.html',page+suffix);
+    assert.equal(calls,0);
+  }
+});

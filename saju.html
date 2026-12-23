@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <style>
   /* 사주 페이지 — 모바일 퍼스트 (기본 무조건 1열) */
   .container.saju-page {
@@ -144,8 +144,8 @@
     <meta name="twitter:image" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta name="twitter:image:alt" content="Golden yin-yang artwork for Karma fortune readings">
     <meta name="robots" content="index, follow, max-image-preview:large">
-  <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
-  <script src="/assets/js/account-badge-clearance.js?v=20261217-v7" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
+  <script src="/assets/js/archerlab-session.js?v=3" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
+  <script src="/assets/js/account-badge-clearance.js?v=20261223-v8" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
   <link rel="stylesheet" href="/assets/css/service-credits.css?v=20261222-v2">
   <script src="/assets/js/service-credits.js?v=20261222-v2" defer data-credit-auto-attendance="true"></script>
 </head>
@@ -305,7 +305,7 @@
 
 
 <script src="/js/lunar.js?v=2"></script>
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,
@@ -431,9 +431,13 @@ function renderResult(d) { var __oc2, __oc3;
   // 대운
   if (d.daeun && d.daeun.length) {
     document.getElementById('daeunSection').style.display = 'block';
-    const now = new Date();
-    const by = parseInt((((__oc2 = document.getElementById('birthYear')) === null || __oc2 === void 0 ? void 0 : __oc2.value)) || 1995);
-    const currentAge = now.getFullYear() - by;
+    // 만 나이 계산. 서버 getAgeAt과 같은 한국 날짜 기준
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000);
+    const birthDate = (window._sajuInput && window._sajuInput.birth_date) || getBirthDate();
+    const [solarYear, solarMonth, solarDay] = String(birthDate || '').split('-').map(Number);
+    const by = solarYear || parseInt((((__oc2 = document.getElementById('birthYear')) === null || __oc2 === void 0 ? void 0 : __oc2.value)) || 1995);
+    const beforeBirthday = today.getUTCMonth() + 1 < solarMonth || (today.getUTCMonth() + 1 === solarMonth && today.getUTCDate() < solarDay);
+    const currentAge = Math.max(0, today.getUTCFullYear() - by - (beforeBirthday ? 1 : 0));
 
     const daeunReadings = (((__oc3 = d.ai) === null || __oc3 === void 0 ? void 0 : __oc3.daeun_reading)) || [];
     // 전역 저장 (팝업에서 사용)

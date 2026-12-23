@@ -910,6 +910,17 @@ option {
 .pillar .gan { font-size: 1.15rem; font-weight: 700; color: var(--gold-bright); }
 .pillar .ji { font-size: 1.15rem; font-weight: 700; color: #96dfa0; }
 .pillar .name { font-size: 0.72rem; color: var(--ink-secondary); margin-top: 4px; }
+.pillar-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* English names such as Byeong are longer than one Hangul letter, so keep each on one line. */
+html[lang=en] .pillar .gan, html[lang=en] .pillar .ji { font-size: 0.85rem; overflow-wrap: normal; word-break: keep-all; }
+@media (max-width: 640px) {
+  html[lang=en] .pillar-pair { grid-template-columns: 1fr; }
+}
+
+.tarot-card:focus-visible, .upload-area:focus-visible, [role="switch"]:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
 
 .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-secondary); font-size: 0.92rem; }
 .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }

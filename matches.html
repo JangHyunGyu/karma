@@ -33,7 +33,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <script src="/assets/js/ga-engagement.js?v=20260618-engagement" defer></script>
 </head>
 <body>
@@ -77,10 +77,10 @@
   </div>
 </div>
 
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 const userId = sessionStorage.getItem('user_id');
-if (!userId) location.href = '/login.html'; return;
+if (!userId) location.replace('/login.html');
 
 let currentChatUser = null;
 
@@ -184,7 +184,7 @@ function formatTime(dt) {
 function doLogout() { sessionStorage.clear(); location.href = '/'; }
 function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-loadMatches();
+if (userId) loadMatches();
 </script>
 </body>
 </html>

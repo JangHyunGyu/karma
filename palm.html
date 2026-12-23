@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <style>
 .upload-area {
   border: 2px dashed rgba(201,160,68,0.25);
@@ -157,7 +157,7 @@
 .fort-text { font-size: 0.8rem; color: #bbb; line-height: 1.5; }
 </style>
 <script src="/js/browser-check.js?v=1.1.0"></script>
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,
@@ -229,8 +229,8 @@ window.KarmaShare = window.KarmaShare || {
     <meta name="twitter:image" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta name="twitter:image:alt" content="Golden yin-yang artwork for Karma fortune readings">
     <meta name="robots" content="index, follow, max-image-preview:large">
-  <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
-  <script src="/assets/js/account-badge-clearance.js?v=20261217-v7" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
+  <script src="/assets/js/archerlab-session.js?v=3" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
+  <script src="/assets/js/account-badge-clearance.js?v=20261223-v8" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
   <link rel="stylesheet" href="/assets/css/service-credits.css?v=20261222-v2">
   <script src="/assets/js/service-credits.js?v=20261222-v2" defer data-credit-auto-attendance="true"></script>
 </head>
@@ -243,7 +243,7 @@ window.KarmaShare = window.KarmaShare || {
   <p class="subtitle" data-ko="손바닥 사진 한 장으로 보는 무료 손금 테스트" data-en="Free palm reading test with just a photo">손바닥 사진 한 장으로 보는 무료 손금 테스트</p>
 
   <div class="card">
-    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="손바닥 사진 선택" onclick="document.getElementById('fileInput').click()">
       <div class="upload-visual">🤚</div>
       <div class="upload-text" data-ko="손바닥 사진 업로드" data-en="Upload Palm Photo">손바닥 사진 업로드</div>
       <div class="upload-hint" data-ko="눌러서 사진을 고르세요" data-en="Tap to select a photo">눌러서 사진을 고르세요</div>
@@ -347,6 +347,7 @@ const uploadArea = document.getElementById('uploadArea');
 const fileInput = document.getElementById('fileInput');
 const analyzeBtn = document.getElementById('analyzeBtn');
 let imageData = null, imageMime = null;
+let uploadAreaMarkup = '';
 let imageSelectSeq = 0, imageSourceHash = '', imagePerceptualHash = '', imageHashPromise = null;
 
 async function computeFileSha256Hex(file) { var __oc0;
@@ -440,12 +441,32 @@ uploadArea.addEventListener('drop', e => {
 });
 fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
 
+uploadArea.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  if (!e.repeat) document.getElementById('fileInput').click();
+});
+
+// 읽지 못한 사진 뒤에 이전 미리보기가 남지 않도록 첫 화면 상태로 복원
+function resetUploadArea() {
+  imageSelectSeq += 1;
+  imageData = null;
+  imageSourceHash = '';
+  imagePerceptualHash = '';
+  imageHashPromise = null;
+  uploadArea.classList.remove('has-image');
+  uploadArea.innerHTML = uploadAreaMarkup;
+  document.getElementById('fileInput').addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+  checkReady();
+}
+
 function handleFile(file) {
   if (!file.type.startsWith('image/')) return;
   if (file.size > 50 * 1024 * 1024) {
     alert(_L('사진 용량이 50MB를 넘습니다. 더 작은 사진을 사용해 주세요.','Image size exceeds 50MB. Please use a smaller photo.'));
     return;
   }
+  if (!uploadAreaMarkup) uploadAreaMarkup = uploadArea.innerHTML;
   const seq = ++imageSelectSeq;
   imageSourceHash = '';
   imagePerceptualHash = '';
@@ -457,7 +478,7 @@ function handleFile(file) {
   const img = new Image();
   img.onerror = () => {
     URL.revokeObjectURL(url);
-    if (seq === imageSelectSeq) { imageData = null; imagePerceptualHash = null; }
+    if (seq === imageSelectSeq) resetUploadArea();
     alert('이미지를 불러올 수 없습니다. JPG/PNG/WebP 사진을 선택해 주세요.');
   };
   img.onload = () => {

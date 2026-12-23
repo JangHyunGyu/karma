@@ -35,7 +35,7 @@
 <link rel="icon" type="image/webp" sizes="32x32" href="/assets/images/favicon-32.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=15">
+<link rel="stylesheet" href="/style.css?v=16">
 <script src="/js/browser-check.js?v=1.1.0"></script>
 <style>
   .compat-cols { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -123,8 +123,8 @@
     <meta name="twitter:image" content="https://karma.archerlab.dev/assets/images/social/karma-representative.png">
     <meta name="twitter:image:alt" content="Golden yin-yang artwork for Karma fortune readings">
     <meta name="robots" content="index, follow, max-image-preview:large">
-  <script src="/assets/js/archerlab-session.js?v=2" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
-  <script src="/assets/js/account-badge-clearance.js?v=20261217-v7" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
+  <script src="/assets/js/archerlab-session.js?v=3" defer data-archerlab-account data-account-theme="karma" data-account-position="top-right"></script>
+  <script src="/assets/js/account-badge-clearance.js?v=20261223-v8" defer data-targets=".lang-select-wrap" data-row=".archerlab-link, .home-nav" data-push=".container"></script>
   <link rel="stylesheet" href="/assets/css/service-credits.css?v=20261222-v2">
   <script src="/assets/js/service-credits.js?v=20261222-v2" defer data-credit-auto-attendance="true"></script>
 </head>
@@ -230,7 +230,7 @@
 
     <div class="card">
       <h2>Saju Comparison</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="pillar-pair">
         <div>
           <p style="font-size:0.82rem;color:#ffd93d;margin-bottom:6px" id="labelA"></p>
           <div class="pillars" id="pillarsA"></div>
@@ -277,7 +277,7 @@
 </div>
 
 <script src="/js/lunar.js?v=2"></script>
-<script src="/js/components.js?v=12"></script>
+<script src="/js/components.js?v=13"></script>
 <script>
 window.KarmaShare = window.KarmaShare || {
   _pendingInit: null,
@@ -421,6 +421,12 @@ function restoreCompatInputs() {
     });
     ['genderA', 'timeA', 'birthLocationA', 'genderB', 'timeB', 'birthLocationB'].forEach(id => {
       if (data[id]) setComboValue(id, data[id]);
+    });
+    ['A', 'B'].forEach(side => {
+      const toggle = document.getElementById('yajasi' + side);
+      if (!toggle) return;
+      toggle.checked = data['yajasi' + side] === true && data['time' + side] === '00:00';
+      toggle.dispatchEvent(new Event('change'));
     });
     saveCompatInputs();
     return true;
@@ -566,7 +572,7 @@ function _restoreCompatInput(input) {
     if (a.birth_location) setComboValue('birthLocationA', a.birth_location);
     const ya = document.getElementById('yajasiA');
     if (typeof updateYajasiState === 'function') updateYajasiState('timeA', 'yajasiWrapA');
-    if (ya) { ya.checked = !!a.yajasi; }
+    if (ya) { ya.checked = !!a.yajasi; ya.dispatchEvent(new Event('change')); }
 
     if (b.birth_date) {
       const [y, m, d] = b.birth_date.split('-');
@@ -581,8 +587,11 @@ function _restoreCompatInput(input) {
     if (b.birth_location) setComboValue('birthLocationB', b.birth_location);
     const yb = document.getElementById('yajasiB');
     if (typeof updateYajasiState === 'function') updateYajasiState('timeB', 'yajasiWrapB');
-    if (yb) { yb.checked = !!b.yajasi; }
-  } catch (_) {}
+    if (yb) { yb.checked = !!b.yajasi; yb.dispatchEvent(new Event('change')); }
+  } catch (_) {
+  } finally {
+    window._karmaRestoringShare = _prevRestoring;
+  }
 }
 
 // API now returns English: pillar.name=Year/Month/Day/Hour, pillar.ganEn/jiEn

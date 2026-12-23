@@ -59,7 +59,7 @@ if (/function\s+handleTarotReading/.test(workerSrc)) pass('handleTarotReading �
 else fail('handleTarotReading 함수 없음');
 
 // 라우트 등록
-if (/\/api\/tarot[\s\S]{0,100}handleTarotReading/.test(workerSrc)) pass('/api/tarot 라우트 등록됨');
+if (/path === '\/api\/tarot' && method === 'POST'\) \{\s*return await handleLoggedKarmaAnalysis\([^)]*handleTarotReading\)/.test(workerSrc)) pass('/api/tarot 라우트 등록됨');
 else fail('/api/tarot 라우트 미등록');
 
 // 프롬프트 내 JSON 형식 지시

@@ -74,6 +74,7 @@
       signOutConfirm: '\ud55c \ubc88 \ub354 \ub204\ub974\uba74 \ubaa8\ub4e0 \uc11c\ube44\uc2a4\uc5d0\uc11c \ub85c\uadf8\uc544\uc6c3\ub3fc\uc694',
       edit: '\uc774\ub984 \ubcc0\uacbd', save: '\uc800\uc7a5', cancel: '\ucde8\uc18c',
       nameSaved: '\uc774\ub984\uc744 \ubc14\uafe8\uc5b4\uc694.', nameError: '1~40\uc790\ub85c \uc785\ub825\ud574 \uc8fc\uc138\uc694.',
+      nameFailed: '\uc800\uc7a5\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694. \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.',
       creditsLabel: '\uacf5\uc6a9 \ud06c\ub808\ub527', passesLabel: '\uc774\uc6a9\uad8c', subLabel: '\uc6d4\uac04 \uad6c\ub3c5',
       creditsUnit: '\ud06c\ub808\ub527', creditsEmpty: '\uc544\uc9c1 \uc5c6\uc74c (+1,000 \ud06c\ub808\ub527)', creditsFail: '\ud655\uc778 \ubd88\uac00',
       noPasses: '\ubcf4\uc720 \uc774\uc6a9\uad8c \uc5c6\uc74c', loading: '\ubd88\ub7ec\uc624\ub294 \uc911...',
@@ -90,6 +91,7 @@
       signOutConfirm: 'Tap again to confirm sign-out everywhere',
       edit: 'Edit', save: 'Save', cancel: 'Cancel',
       nameSaved: 'Display name updated.', nameError: 'Enter 1 to 40 characters.',
+      nameFailed: 'Could not save. Please try again.',
       creditsLabel: 'Shared credits', passesLabel: 'Service passes', subLabel: 'Monthly plan',
       creditsUnit: 'Credits', creditsEmpty: 'Not created (+1,000 Credits)', creditsFail: 'Unavailable',
       noPasses: 'No active passes', loading: 'Loading...',
@@ -106,6 +108,7 @@
       signOutConfirm: '\u3082\u3046\u4e00\u5ea6\u62bc\u3059\u3068\u30ed\u30b0\u30a2\u30a6\u30c8\u3057\u307e\u3059',
       edit: '\u5909\u66f4', save: '\u4fdd\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u540d\u524d\u3092\u66f4\u65b0\u3057\u307e\u3057\u305f\u3002', nameError: '1\u301c40\u6587\u5b57\u3067\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002',
+      nameFailed: '\u4fdd\u5b58\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002',
       creditsLabel: '\u5171\u901a\u30af\u30ec\u30b8\u30c3\u30c8', passesLabel: '\u5229\u7528\u6a29', subLabel: '\u6708\u984d\u30d7\u30e9\u30f3',
       creditsUnit: '\u30af\u30ec\u30b8\u30c3\u30c8', creditsEmpty: '\u672a\u4f5c\u6210 (+1,000 \u30af\u30ec\u30b8\u30c3\u30c8)', creditsFail: '\u78ba\u8a8d\u4e0d\u53ef',
       noPasses: '\u6709\u52b9\u306a\u5229\u7528\u6a29\u306a\u3057', loading: '\u8aad\u307f\u8fbc\u307f\u4e2d...',
@@ -122,6 +125,7 @@
       signOutConfirm: 'Pulsa otra vez para cerrar sesi\u00f3n en todo',
       edit: 'Editar', save: 'Guardar', cancel: 'Cancelar',
       nameSaved: 'Nombre actualizado.', nameError: 'Usa entre 1 y 40 caracteres.',
+      nameFailed: 'No se pudo guardar. Int\u00e9ntalo de nuevo.',
       creditsLabel: 'Cr\u00e9ditos compartidos', passesLabel: 'Pases de servicio', subLabel: 'Plan mensual',
       creditsUnit: 'Cr\u00e9ditos', creditsEmpty: 'Sin crear (+1,000 Cr\u00e9ditos)', creditsFail: 'No disponible',
       noPasses: 'Sin pases activos', loading: 'Cargando...',
@@ -138,6 +142,7 @@
       signOutConfirm: 'Appuyez encore pour tout d\u00e9connecter',
       edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler',
       nameSaved: 'Nom mis \u00e0 jour.', nameError: 'Entre 1 et 40 caract\u00e8res.',
+      nameFailed: '\u00c9chec de l\u2019enregistrement. R\u00e9essayez.',
       creditsLabel: 'Cr\u00e9dits partag\u00e9s', passesLabel: 'Pass de service', subLabel: 'Abonnement',
       creditsUnit: 'Cr\u00e9dits', creditsEmpty: 'Non cr\u00e9\u00e9 (+1,000 Cr\u00e9dits)', creditsFail: 'Indisponible',
       noPasses: 'Aucun pass actif', loading: 'Chargement...',
@@ -154,6 +159,7 @@
       signOutConfirm: 'Erneut klicken zum Abmelden',
       edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen',
       nameSaved: 'Name aktualisiert.', nameError: '1 bis 40 Zeichen eingeben.',
+      nameFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.',
       creditsLabel: 'Geteilte Credits', passesLabel: 'Service-P\u00e4sse', subLabel: 'Monatsabo',
       creditsUnit: 'Credits', creditsEmpty: 'Nicht erstellt (+1,000 Credits)', creditsFail: 'Nicht verf\u00fcgbar',
       noPasses: 'Keine aktiven P\u00e4sse', loading: 'Laden...',
@@ -170,6 +176,7 @@
       signOutConfirm: 'Toque novamente para sair de tudo',
       edit: 'Editar', save: 'Salvar', cancel: 'Cancelar',
       nameSaved: 'Nome atualizado.', nameError: 'Use de 1 a 40 caracteres.',
+      nameFailed: 'N\u00e3o foi poss\u00edvel salvar. Tente novamente.',
       creditsLabel: 'Cr\u00e9ditos compartilhados', passesLabel: 'Passes', subLabel: 'Plano mensal',
       creditsUnit: 'Cr\u00e9ditos', creditsEmpty: 'N\u00e3o criado (+1,000 Cr\u00e9ditos)', creditsFail: 'Indispon\u00edvel',
       noPasses: 'Sem passes ativos', loading: 'Carregando...',
@@ -186,6 +193,7 @@
       signOutConfirm: '\u518d\u6b21\u70b9\u51fb\u5373\u53ef\u9000\u51fa\u6240\u6709\u670d\u52a1',
       edit: '\u4fee\u6539', save: '\u4fdd\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u6635\u79f0\u5df2\u66f4\u65b0\u3002', nameError: '\u8bf7\u8f93\u5165 1~40 \u4e2a\u5b57\u7b26\u3002',
+      nameFailed: '\u4fdd\u5b58\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002',
       creditsLabel: '\u5171\u4eab\u79ef\u5206', passesLabel: '\u670d\u52a1\u6743\u76ca', subLabel: '\u5305\u6708\u8ba2\u9605',
       creditsUnit: '\u79ef\u5206', creditsEmpty: '\u672a\u521b\u5efa (+1,000 \u79ef\u5206)', creditsFail: '\u6682\u65e0\u6570\u636e',
       noPasses: '\u6682\u65e0\u751f\u6548\u6743\u76ca', loading: '\u52a0\u8f7d\u4e2d...',
@@ -202,6 +210,7 @@
       signOutConfirm: '\u518d\u6b21\u9ede\u64ca\u5373\u53ef\u767b\u51fa\u6240\u6709\u670d\u52d9',
       edit: '\u4fee\u6539', save: '\u5132\u5b58', cancel: '\u53d6\u6d88',
       nameSaved: '\u66b1\u7a31\u5df2\u66f4\u65b0\u3002', nameError: '\u8acb\u8f38\u5165 1~40 \u500b\u5b57\u5143\u3002',
+      nameFailed: '\u5132\u5b58\u5931\u6557\uff0c\u8acb\u518d\u8a66\u4e00\u6b21\u3002',
       creditsLabel: '\u5171\u7528\u9ede\u6578', passesLabel: '\u670d\u52d9\u6b0a\u76ca', subLabel: '\u6708\u8cbb\u8a02\u95b1',
       creditsUnit: '\u9ede\u6578', creditsEmpty: '\u5c1a\u672a\u5efa\u7acb (+1,000 \u9ede\u6578)', creditsFail: '\u7121\u6cd5\u67e5\u8a62',
       noPasses: '\u7121\u751f\u6548\u6b0a\u76ca', loading: '\u8f09\u5165\u4e2d...',
@@ -359,6 +368,28 @@
     });
   }
 
+  function fetchCsrf(central) {
+    return api(central ? account : sessionApi, central ? '/api/status' : '/_account/session', {}).then(function (state) {
+      var csrf = String((state && state.csrf) || '');
+      if (central) centralCsrf = csrf;
+      else localCsrf = csrf;
+      return csrf;
+    });
+  }
+  // The csrf follows the browser-proof cookie, which expires while a tab stays idle.
+  // One retry with a fresh csrf; any other failure goes to the caller.
+  function withCsrf(central, send) {
+    function run(csrf) {
+      if (!csrf) throw new Error('session_unavailable');
+      return send(csrf);
+    }
+    var cached = central ? centralCsrf : localCsrf;
+    return (cached ? Promise.resolve(cached) : fetchCsrf(central)).then(run).catch(function (err) {
+      if (!err || err.status !== 403 || err.message !== 'csrf_denied') throw err;
+      return fetchCsrf(central).then(run);
+    });
+  }
+
   var badgeHost = null;
   var badgeRoot = null;
   var portalHost = null;
@@ -369,6 +400,7 @@
   var themeObserver = null;
   var slotObserver = null;
   var slotRaf = 0;
+  var renderedLook = '';
 
   var THEME_VARS = [
     ':host{',
@@ -497,7 +529,7 @@
     '.menu{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;max-width:540px!important;margin:0 auto;border-radius:18px 18px 0 0;border-bottom:0;max-height:calc(100dvh - 16px);padding:10px 16px max(16px,env(safe-area-inset-bottom))}',
     '.sheet-grab{display:block}',
     '}',
-    '@media (max-height:479px){.menu{padding:8px 14px max(10px,env(safe-area-inset-bottom));gap:4px;overflow-y:auto}.profile-card,.summary-card{padding:8px;margin-bottom:6px}.menu-btn,.menu-link{min-height:36px;padding:6px 10px}.menu-footer a{min-height:36px}}'
+    '@media (max-height:479px){.menu{padding:8px 14px max(10px,env(safe-area-inset-bottom));gap:4px;overflow-y:auto}.profile-card,.summary-card{padding:8px;margin-bottom:6px}.menu-btn,.menu-link{min-height:44px;padding:6px 10px}.menu-footer a{min-height:44px}}'
   ].join('');
 
   function createEl(tag, cls, text) {
@@ -564,18 +596,21 @@
     billingPending = api(account, '/api/billing/me', null).then(function (data) {
       billingState = data || null;
       billingLoadedAt = Date.now();
+      var renamed = false;
       if (data && data.user) {
         if (data.user.email) userEmail = String(data.user.email);
         if (Array.isArray(data.user.providers)) userProviders = data.user.providers.slice();
         if (data.user.name && data.user.name !== user.name) {
           user = Object.freeze({ id: user.id, name: String(data.user.name) });
           writeHint(user);
+          renamed = true;
         }
       }
-      if (menuOpen) renderMenu();
+      if (renamed) renderBadge();
+      else refreshMenu();
     }).catch(function () {
       billingState = { credits: { available: false }, entitlements: [], orders: [] };
-      if (menuOpen) renderMenu();
+      refreshMenu();
     }).then(function () {
       billingPending = null;
     });
@@ -607,10 +642,7 @@
       return;
     }
     savingName = true;
-    (centralCsrf ? Promise.resolve(centralCsrf) : api(account, '/api/status', {}).then(function (s) {
-      centralCsrf = String((s && s.csrf) || '');
-      return centralCsrf;
-    })).then(function (csrf) {
+    withCsrf(true, function (csrf) {
       return api(account, '/api/profile', { csrf: csrf, name: clean });
     }).then(function (res) {
       if (res && res.user && res.user.name) {
@@ -622,8 +654,8 @@
       nameFeedback = t('nameSaved');
       nameFeedbackError = false;
       renderBadge();
-    }).catch(function () {
-      nameFeedback = t('nameError');
+    }).catch(function (err) {
+      nameFeedback = t(err && err.status === 400 ? 'nameError' : 'nameFailed');
       nameFeedbackError = true;
       renderMenu();
     }).then(function () {
@@ -631,8 +663,37 @@
     });
   }
 
+  function isTypingName() {
+    if (!editingName || !menuEl || !portalRoot) return false;
+    var active = 'activeElement' in portalRoot ? portalRoot.activeElement : document.activeElement;
+    return Boolean(active && active === menuEl.querySelector('.name-input'));
+  }
+
+  // Background updates wait while the name is being typed; saving or cancelling renders them.
+  function refreshMenu() {
+    if (!menuOpen || isTypingName()) return;
+    var active = portalRoot && 'activeElement' in portalRoot ? portalRoot.activeElement : null;
+    var focusKey = active && menuEl.contains(active) ? menuItemKey(active) : '';
+    renderMenu();
+    if (!focusKey) return;
+    // Rebuilding drops focus; put it back on the same item for keyboard users.
+    var items = menuEl.querySelectorAll('button, a');
+    for (var i = 0; i < items.length; i++) {
+      if (menuItemKey(items[i]) === focusKey) {
+        items[i].focus({ preventScroll: true });
+        return;
+      }
+    }
+  }
+
+  function menuItemKey(el) {
+    return el.getAttribute('data-action') || el.getAttribute('href') || '';
+  }
+
   function renderMenu() {
     if (!menuEl || !user) return;
+    var typedInput = editingName ? menuEl.querySelector('.name-input') : null;
+    var typedName = typedInput ? typedInput.value : null;
     while (menuEl.firstChild) menuEl.removeChild(menuEl.firstChild);
     menuEl.appendChild(createEl('div', 'sheet-grab'));
 
@@ -674,7 +735,7 @@
       var inp = createEl('input', 'name-input');
       inp.type = 'text';
       inp.maxLength = 40;
-      inp.value = user.name || '';
+      inp.value = typedName === null ? (user.name || '') : typedName;
       inp.setAttribute('aria-label', t('edit'));
       var btnRow = createEl('div', 'name-btns');
       var saveBtn = createEl('button', 'name-save', t('save'));
@@ -762,7 +823,10 @@
       var ord = billingState.orders[0];
       var ordRow = createEl('div', 'summary-order');
       ordRow.appendChild(createEl('span', '', t('latestOrder') + ': ' + (accountLang() === 'ko' ? ord.titleKo : ord.titleEn)));
-      ordRow.appendChild(createEl('span', '', formatPrice(ord.amount, ord.currency) + ' \u00b7 ' + ord.status));
+      var statusLabel = accountLang() === 'ko'
+        ? ({ fulfilled: '\uc9c0\uae09 \uc644\ub8cc', paid: '\uacb0\uc81c \uc644\ub8cc', refunded: '\ud658\ubd88\ub428', created: '\uacb0\uc81c \ub300\uae30', cancelled: '\ucde8\uc18c\ub428', failed: '\uc2e4\ud328' }[ord.status] || ord.status)
+        : ord.status;
+      ordRow.appendChild(createEl('span', '', formatPrice(ord.amount, ord.currency) + ' \u00b7 ' + statusLabel));
       summaryCard.appendChild(ordRow);
     }
     menuEl.appendChild(summaryCard);
@@ -797,7 +861,7 @@
         logoutConfirm = true;
         logoutTimer = setTimeout(function () {
           logoutConfirm = false;
-          if (menuOpen) renderMenu();
+          refreshMenu();
         }, 5000);
         renderMenu();
         return;
@@ -828,9 +892,17 @@
     if (menuOpen) positionMenu();
   }
 
+  // Everything outside the session state that changes how the badge looks.
+  function currentLook() {
+    return ['data-mode', 'data-position', 'data-account-density', 'data-account-show-name'].map(function (name) {
+      return badgeHost.getAttribute(name) || '';
+    }).concat(resolveEffectiveTheme(), detectLang()).join('|');
+  }
+
   function renderBadge() {
     if (!badgeRoot || !triggerEl || !menuEl) return;
     var activeTheme = resolveEffectiveTheme();
+    renderedLook = currentLook();
     badgeHost.setAttribute('data-account-theme', activeTheme);
     if (portalHost) portalHost.setAttribute('data-account-theme', activeTheme);
     while (triggerEl.firstChild) triggerEl.removeChild(triggerEl.firstChild);
@@ -853,7 +925,7 @@
       triggerEl.appendChild(dotEl);
       triggerEl.appendChild(nameEl);
       if (menuOpen) {
-        renderMenu();
+        refreshMenu();
       } else {
         menuEl.hidden = true;
         if (backdropEl) backdropEl.hidden = true;
@@ -960,6 +1032,8 @@
       backdropEl = null;
       menuEl = null;
     }
+    var rebuilt = !portalHost || !badgeHost;
+    var previousParent = badgeHost ? badgeHost.parentNode : null;
     if (!portalHost) {
       portalHost = document.createElement('archerlab-account-portal');
       portalRoot = typeof portalHost.attachShadow === 'function' ? portalHost.attachShadow({ mode: 'open' }) : portalHost;
@@ -1049,7 +1123,8 @@
       badgeHost.setAttribute('data-position', floatPosition);
       if (badgeHost.parentNode !== document.body) document.body.appendChild(badgeHost);
     }
-    renderBadge();
+    // The slot observer calls this on every page change; an unchanged badge keeps the open menu intact.
+    if (rebuilt || badgeHost.parentNode !== previousParent || currentLook() !== renderedLook) renderBadge();
   }
 
   function publish(member) {
@@ -1062,6 +1137,7 @@
       entitlements = [];
       billingState = null;
       billingLoadedAt = 0;
+      editingName = false;
     }
     user = member ? Object.freeze({ id: member.id, name: member.name }) : null;
     userEmail = member && member.email ? String(member.email) : '';
@@ -1069,6 +1145,7 @@
     else if (!member) userProviders = [];
     writeHint(user);
     mountBadge();
+    renderBadge();
     window.dispatchEvent(new CustomEvent('archerlab:session', { detail: user }));
   }
 
@@ -1123,7 +1200,9 @@
         publish(fallbackUser);
         return fallbackUser;
       });
-    }).catch(function () {
+    }).catch(function (err) {
+      // A network failure, timeout, 429 or 5xx says nothing about the session.
+      if (user && (!err || !err.status || err.status === 429 || err.status >= 500)) return user;
       publish(null);
       return null;
     }).then(function (resolved) {
@@ -1147,11 +1226,7 @@
       var nowSec = Math.floor(Date.now() / 1000);
       if (serviceToken && nowSec < serviceTokenExp - 30) return serviceToken;
       if (!tokenPending) {
-        tokenPending = (localCsrf ? Promise.resolve(localCsrf) : api(sessionApi, '/_account/session', {}).then(function (s) {
-          localCsrf = String((s && s.csrf) || '');
-          return localCsrf;
-        })).then(function (csrf) {
-          if (!csrf) return null;
+        tokenPending = withCsrf(false, function (csrf) {
           return api(sessionApi, '/_account/token', { csrf: csrf }).then(function (res) {
             if (!res || !res.token) return null;
             serviceToken = String(res.token);
@@ -1172,15 +1247,18 @@
 
   function logout() {
     closeMenu();
-    return (centralCsrf ? Promise.resolve(centralCsrf) : api(account, '/api/status', {}).then(function (s) {
-      centralCsrf = String((s && s.csrf) || '');
-      return centralCsrf;
-    })).then(function (csrf) {
-      if (!csrf) return null;
+    return withCsrf(true, function (csrf) {
       return api(account, '/api/logout', { csrf: csrf });
-    }).catch(function () {
-      return null;
     }).then(function () {
+      return true;
+    }, function () {
+      return api(account, '/api/status', {}).then(function (state) {
+        if (state && state.csrf) centralCsrf = String(state.csrf);
+        return Boolean(state && !state.user);
+      }).catch(function () { return false; });
+    }).then(function (signedOut) {
+      // An unconfirmed sign-out keeps the member state: the session is still alive.
+      if (!signedOut) return null;
       serviceToken = '';
       serviceTokenExp = 0;
       entitlements = [];

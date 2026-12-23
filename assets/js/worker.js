@@ -1119,10 +1119,13 @@ function calculateDaeun(birthDate, gender, monthGanIndex, monthJiIndex, birthHou
   return daeunList;
 }
 
+// 잘못된 입력값 오류. 서버 내부 오류와 구분해 400으로 응답
+class KarmaInvalidInputError extends Error {}
+
 function calculateSaju(birthDate, birthTime, gender, yajasi, location) {
   const [year, month, day] = (birthDate || '').split('-').map(Number);
   if (!year || !month || !day || month < 1 || month > 12 || day < 1 || day > 31) {
-    throw new Error('유효하지 않은 생년월일 형식입니다');
+    throw new KarmaInvalidInputError('유효하지 않은 생년월일 형식입니다');
   }
   const hasTime = birthTime && birthTime.length >= 4;
   const rawHour = hasTime ? parseInt(birthTime.split(':')[0], 10) : null;
@@ -3547,9 +3550,10 @@ async function handleLoggedKarmaAnalysis(request, env, ctx, analysisType, handle
   const creditsActive = aiService !== 'LOCAL' && !rateLimitError && (Boolean(env?.CREDITS) || env?.CREDITS_ENFORCED === 'true');
   let creditReservation = null;
   let response;
+  let body;
+  let photoBody;
+  let internalError = '';
   try {
-    let body;
-    let photoBody;
     if (!isPhotoAnalysis) {
       try { body = await request.clone().json(); } catch (_) {}
     } else if (creditsActive && !getOversizedPhotoRequestError(request)) {
@@ -3594,8 +3598,16 @@ async function handleLoggedKarmaAnalysis(request, env, ctx, analysisType, handle
       response = await handler(request, env, requestId, rateLimitError, analysisContext);
     }
   } catch (error) {
-    response = karmaAiServiceErrorResponse(error)
-      || json({ error: error?.message || 'Server error' }, 500);
+    response = karmaAiServiceErrorResponse(error);
+    if (!response) {
+      // DB·크레딧 오류 원문은 기록에만 남기고 화면에는 안내 문구 표시
+      console.error('[분석 요청 처리 실패]', error);
+      internalError = String(error?.message || error || '');
+      const requestedLang = (body || photoBody)?.lang;
+      const lang = requestedLang != null ? normalizeKarmaTextAnalysisLang(requestedLang) : await karmaRequestLang(request);
+      const invalidInput = error instanceof KarmaInvalidInputError;
+      response = json({ error: getKarmaTextAnalysisMessage(lang, invalidInput ? 'invalidRequest' : 'serverError') }, invalidInput ? 400 : 500);
+    }
   }
   if (creditReservation && env?.CREDITS && typeof env.CREDITS.settleServiceTurn === 'function') {
     const chargeSuccess = Boolean(response && response.ok);
@@ -3620,7 +3632,7 @@ async function handleLoggedKarmaAnalysis(request, env, ctx, analysisType, handle
       try { input = await requestForLog.json(); } catch (_) {}
     }
     try { result = await responseForLog.json(); } catch (_) {}
-    const errorMessage = response.ok ? '' : String(result?.error || `HTTP ${response.status}`);
+    const errorMessage = response.ok ? '' : internalError || String(result?.error || `HTTP ${response.status}`);
     await recordKarmaAnalysis(env, {
       requestId,
       analysisType,
@@ -6021,55 +6033,55 @@ export default {
     try {
       // ---- Auth Routes ----
       if (path === '/api/register' && method === 'POST') {
-        return handleRegister(request, env);
+        return await handleRegister(request, env);
       }
       if (path === '/api/login' && method === 'POST') {
-        return handleLogin(request, env);
+        return await handleLogin(request, env);
       }
       if (path === '/api/profile' && method === 'PUT') {
-        return handleUpdateProfile(request, env);
+        return await handleUpdateProfile(request, env);
       }
       if (path === '/api/profile' && method === 'DELETE') {
-        return handleDeleteProfile(request, env);
+        return await handleDeleteProfile(request, env);
       }
 
       // ---- Saju Routes ----
       if (path === '/api/saju' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'saju', handleSajuAnalysis);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'saju', handleSajuAnalysis);
       }
       if (path === '/api/compat-quick' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'compat', handleCompatQuick);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'compat', handleCompatQuick);
       }
       if (path === '/api/fortune' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'fortune', handleFortune);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'fortune', handleFortune);
       }
       if (path === '/api/daily' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'daily', handleDaily);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'daily', handleDaily);
       }
       if (path === '/api/quick-saju' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'compat', handleQuickSaju, 'LOCAL');
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'compat', handleQuickSaju, 'LOCAL');
       }
       if (path === '/api/tarot' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'tarot', handleTarotReading);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'tarot', handleTarotReading);
       }
       if (path === '/api/face-reading' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'face', handleFaceReading);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'face', handleFaceReading);
       }
       if (path === '/api/palm-reading' && method === 'POST') {
-        return handleLoggedKarmaAnalysis(request, env, ctx, 'palm', handlePalmReading);
+        return await handleLoggedKarmaAnalysis(request, env, ctx, 'palm', handlePalmReading);
       }
 
       // ---- Match Routes ----
       {
         const params = matchPath('/api/match-list/:user_id', path);
         if (params && method === 'GET') {
-          return handleMatchList(params.user_id, env);
+          return await handleMatchList(params.user_id, env);
         }
       }
       {
         const params = matchPath('/api/match/:id_a/:id_b', path);
         if (params && method === 'GET') {
-          return handleMatchDetail(params.id_a, params.id_b, env, url.searchParams.get('lang'));
+          return await handleMatchDetail(params.id_a, params.id_b, env, url.searchParams.get('lang'));
         }
       }
 
@@ -6077,22 +6089,22 @@ export default {
       {
         const params = matchPath('/api/like/:target_id', path);
         if (params && method === 'POST') {
-          return handleLike(request, params.target_id, env);
+          return await handleLike(request, params.target_id, env);
         }
         if (params && method === 'DELETE') {
-          return handleUnlike(request, params.target_id, env);
+          return await handleUnlike(request, params.target_id, env);
         }
       }
       {
         const params = matchPath('/api/likes/received/:user_id', path);
         if (params && method === 'GET') {
-          return handleLikesReceived(params.user_id, env);
+          return await handleLikesReceived(params.user_id, env);
         }
       }
       {
         const params = matchPath('/api/matches/:user_id', path);
         if (params && method === 'GET') {
-          return handleMatches(params.user_id, env);
+          return await handleMatches(params.user_id, env);
         }
       }
 
@@ -6100,19 +6112,19 @@ export default {
       {
         const params = matchPath('/api/messages/:user_id/:other_id', path);
         if (params && method === 'GET') {
-          return handleGetMessages(params.user_id, params.other_id, url, env);
+          return await handleGetMessages(params.user_id, params.other_id, url, env);
         }
       }
       {
         const params = matchPath('/api/messages/:other_id', path);
         if (params && method === 'POST') {
-          return handleSendMessage(request, params.other_id, env);
+          return await handleSendMessage(request, params.other_id, env);
         }
       }
       {
         const params = matchPath('/api/messages/:other_id/read', path);
         if (params && method === 'PUT') {
-          return handleReadMessages(request, params.other_id, env);
+          return await handleReadMessages(request, params.other_id, env);
         }
       }
 
@@ -6120,40 +6132,40 @@ export default {
       {
         const params = matchPath('/api/notifications/:user_id/unread', path);
         if (params && method === 'GET') {
-          return handleUnreadCount(params.user_id, env);
+          return await handleUnreadCount(params.user_id, env);
         }
       }
       {
         const params = matchPath('/api/notifications/:user_id/read', path);
         if (params && method === 'PUT') {
-          return handleReadNotifications(params.user_id, env);
+          return await handleReadNotifications(params.user_id, env);
         }
       }
       {
         const params = matchPath('/api/notifications/:user_id', path);
         if (params && method === 'GET') {
-          return handleGetNotifications(params.user_id, env);
+          return await handleGetNotifications(params.user_id, env);
         }
       }
 
       // ---- Error Log Routes ----
       if (path === '/api/error-log' && method === 'POST') {
-        return handlePostErrorLog(request, env);
+        return await handlePostErrorLog(request, env);
       }
       if (path === '/api/error-log' && method === 'GET') {
         const authError = getKarmaAdminAuthError(request, env);
         if (authError) return authError;
-        return handleGetErrorLog(env);
+        return await handleGetErrorLog(env);
       }
 
       // ---- Share Routes ----
       if (path === '/api/share/save' && method === 'POST') {
-        return handleShareSave(request, env);
+        return await handleShareSave(request, env);
       }
       {
         const params = matchPath('/api/share/:id', path);
         if (params && method === 'GET') {
-          return handleShareGet(params.id, env);
+          return await handleShareGet(params.id, env);
         }
       }
 
@@ -6161,17 +6173,17 @@ export default {
       if (path === '/api/r2/list' && method === 'GET') {
         const authError = getKarmaAdminAuthError(request, env);
         if (authError) return authError;
-        return handleR2List(url, env);
+        return await handleR2List(url, env);
       }
       if (path === '/api/r2/image' && method === 'GET') {
         const authError = getKarmaAdminAuthError(request, env);
         if (authError) return authError;
-        return handleR2Get(url, env);
+        return await handleR2Get(url, env);
       }
       if (path === '/api/r2/delete' && method === 'DELETE') {
         const authError = getKarmaAdminAuthError(request, env);
         if (authError) return authError;
-        return handleR2Delete(request, env);
+        return await handleR2Delete(request, env);
       }
 
       // ---- 404 ----

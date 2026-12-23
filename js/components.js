@@ -132,6 +132,7 @@ function updateYajasiState(timeSelectId, yajasiWrapperId) {
   const wrap = document.getElementById(yajasiWrapperId);
   if (!timeEl || !wrap) return;
   const isJasi = timeEl.value === '00:00';
+  setupYajasiSwitch(wrap, isJasi);
   wrap.style.opacity = isJasi ? '1' : '0.3';
   // pointer-events는 항상 auto (overlay가 클릭을 받아야 하므로)
   wrap.style.pointerEvents = 'auto';
@@ -152,6 +153,27 @@ function updateYajasiState(timeSelectId, yajasiWrapperId) {
     wrap._yajasiOverlay = overlay;
   }
   wrap._yajasiOverlay.style.display = isJasi ? 'none' : 'block';
+}
+
+// 야자시 스위치 키보드 조작과 상태 안내. 자시를 고르지 않으면 초점 대상에서 제외
+function setupYajasiSwitch(wrap, enabled) {
+  const toggle = wrap.querySelector('input[type="checkbox"]');
+  const label = toggle && toggle.closest('label');
+  const knob = label && label.querySelector('span');
+  if (!knob) return;
+  if (knob.getAttribute('role') !== 'switch') {
+    knob.setAttribute('role', 'switch');
+    knob.setAttribute('aria-label', label.textContent.trim());
+    toggle.addEventListener('change', () => knob.setAttribute('aria-checked', String(toggle.checked)));
+    knob.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat && knob.getAttribute('aria-disabled') !== 'true') label.click();
+    });
+  }
+  knob.setAttribute('aria-checked', String(toggle.checked));
+  knob.setAttribute('aria-disabled', String(!enabled));
+  knob.tabIndex = enabled ? 0 : -1;
 }
 
 function showYajasiHint() {
@@ -198,6 +220,8 @@ function saveInputs() {
   if (g) data.gender = g.value;
   if (t) data.birthTime = t.value;
   if (loc) data.birthLocation = loc.value;
+  const yt = document.getElementById('yajasiToggle');
+  if (yt) data.yajasi = !!yt.checked;
   data.calendarType = _calendarType;
   safeLocalStorageSet(STORAGE_KEY, JSON.stringify(data));
 }
@@ -217,6 +241,11 @@ function restoreInputs() {
     if (data.gender) setComboValue('gender', data.gender);
     if (data.birthTime) setComboValue('birthTime', data.birthTime);
     if (data.birthLocation) setComboValue('birthLocation', data.birthLocation);
+    const yt = document.getElementById('yajasiToggle');
+    if (yt) {
+      yt.checked = data.yajasi === true && data.birthTime === '00:00';
+      yt.dispatchEvent(new Event('change'));
+    }
     saveInputs();
   } catch (_err) {}
 }
@@ -786,6 +815,7 @@ function restoreShareInput(input) {
       const yt = document.getElementById('yajasiToggle');
       if (yt) {
         yt.checked = !!input.yajasi;
+        yt.dispatchEvent(new Event('change'));
       }
       if (input.birth_location) {
         if (typeof setComboValue === 'function') {
