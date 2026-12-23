@@ -284,7 +284,7 @@
         r.top + off < obs.bottom + GAP && r.bottom + off > obs.top
       );
       if (!hitObs.length) return;
-      settleDown(el, Math.max(...hitObs.map((o) => o.bottom)) + GAP - off);
+      settleDown(el, Math.max(...hitObs.map((o) => o.bottom)) + GAP);
     });
 
     pad.forEach((el) => {
@@ -407,29 +407,35 @@
       const off = flowOffset(el);
       const over = rects.filter((m) => m.left < r.right && m.right > r.left && m.top < r.bottom + off);
       if (!over.length) return;
-      settleDown(el, Math.max(...over.map((m) => m.bottom)) + GAP - off);
+      settleDown(el, Math.max(...over.map((m) => m.bottom)) + GAP);
     });
   }
 
   // Add top margin until the element starts at y. Centred layouts move an
   // element by only part of its added margin, so it re-measures each time;
   // where margin cannot move it at all (a fixed grid track), it is translated.
+  // The scroll offset is read with every measurement, because scroll anchoring can
+  // change it as soon as the margin does.
   function settleDown(el, y) {
-    const start = box(el, true);
-    if (!start || y - start.top < 0.5) return;
+    const flowTop = () => {
+      const r = box(el, true);
+      return r ? r.top + flowOffset(el) : null;
+    };
+    const start = flowTop();
+    if (start === null || y - start < 0.5) return;
     for (let i = 0; i < 4; i += 1) {
-      const now = box(el, true);
-      const need = now ? y - now.top : 0;
+      const now = flowTop();
+      const need = now === null ? 0 : y - now;
       if (need < 0.5) return;
       remember(el);
       el.style.setProperty('margin-top', `${px(getComputedStyle(el).marginTop) + need}px`);
     }
-    const now = box(el, true);
-    if (now && Math.abs(now.top - start.top) < 0.5) {
+    const now = flowTop();
+    if (now !== null && Math.abs(now - start) < 0.5) {
       const saved = placed.get(el);
       el.style.setProperty('margin-top', saved['margin-top'] || '');
       if (!saved['margin-top']) el.style.removeProperty('margin-top');
-      shiftBy(el, 0, y - now.top);
+      shiftBy(el, 0, y - now);
     }
   }
 
