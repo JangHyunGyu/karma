@@ -1117,7 +1117,12 @@ function normalizeKarmaHeading(heading) {
     textWrapHasContent = true;
   });
 
-  heading.replaceChildren(fragment);
+  if (typeof heading.replaceChildren === 'function') {
+    heading.replaceChildren(fragment);
+  } else {
+    heading.textContent = '';
+    heading.appendChild(fragment);
+  }
 }
 
 function replaceEmojiIcons(root) {

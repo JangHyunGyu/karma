@@ -213,6 +213,24 @@
       return hex.slice(0, 4).join('') + '-' + hex.slice(4, 6).join('') + '-' + hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' + hex.slice(10, 16).join('');
     });
   }
+  function polyfillReplaceChildren(proto) {
+    if (!proto || typeof proto.replaceChildren === 'function') return;
+    def(proto, 'replaceChildren', function () {
+      while (this.lastChild) this.removeChild(this.lastChild);
+      var doc = this.ownerDocument || (this.nodeType === 9 ? this : root.document);
+      for (var i = 0; i < arguments.length; i++) {
+        var arg = arguments[i];
+        if (arg && typeof arg === 'object' && typeof arg.nodeType === 'number') {
+          this.appendChild(arg);
+        } else if (doc && typeof doc.createTextNode === 'function') {
+          this.appendChild(doc.createTextNode(String(arg)));
+        }
+      }
+    });
+  }
+  if (typeof root.Element === 'function') polyfillReplaceChildren(root.Element.prototype);
+  if (typeof root.Document === 'function') polyfillReplaceChildren(root.Document.prototype);
+  if (typeof root.DocumentFragment === 'function') polyfillReplaceChildren(root.DocumentFragment.prototype);
   try { root.__archerIos12CompatApplied = true; } catch (_e) {}
 })();
 /* In-app browser handoff. Keep this standalone file synchronized across sites. */
